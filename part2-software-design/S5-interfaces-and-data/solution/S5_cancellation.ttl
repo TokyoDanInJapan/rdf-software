@@ -1,0 +1,67 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix api:     <https://parcelhub.example/api/> .
+@prefix msg:     <https://parcelhub.example/shapes/messages#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Module S5 solution: version 2 of the Carrier API, with cancellations.
+
+# ---------------------------------------------------------------------------
+# The API vocabulary
+# ---------------------------------------------------------------------------
+api:CancellationRequest a rdfs:Class ;
+    rdfs:subClassOf api:Message ;
+    rdfs:label "cancellation request"@en ;
+    rdfs:comment "A courier company cancels a booking before the parcel is in the locker."@en .
+
+api:CancellationResponse a rdfs:Class ;
+    rdfs:subClassOf api:Message ;
+    rdfs:label "cancellation response"@en ;
+    rdfs:comment "ParcelHub says whether it has cancelled the booking."@en .
+
+api:cancelled a rdf:Property ;
+    rdfs:label "cancelled"@en ;
+    rdfs:comment "True if ParcelHub has cancelled the booking and freed the compartment."@en ;
+    rdfs:domain api:Message ;
+    rdfs:range xsd:boolean .
+
+# ---------------------------------------------------------------------------
+# The contracts
+# ---------------------------------------------------------------------------
+msg:CancellationRequest a sh:NodeShape ;
+    sh:targetClass api:CancellationRequest ;
+    sh:closed true ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:message "A cancellation request has only bookingId." ;
+    sh:property [ sh:path api:bookingId ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "A cancellation request needs one bookingId." ] .
+
+msg:CancellationResponse a sh:NodeShape ;
+    sh:targetClass api:CancellationResponse ;
+    sh:closed true ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:message "A cancellation response has only bookingId and cancelled." ;
+    sh:property [ sh:path api:bookingId ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "A cancellation response needs one bookingId." ] ;
+    sh:property [ sh:path api:cancelled ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "A cancellation response says whether the booking is cancelled, as true or false." ] .
+
+# ---------------------------------------------------------------------------
+# The interface
+# ---------------------------------------------------------------------------
+hub:carrierApiV2 a ph:ExternalInterface ;
+    rdfs:label "Carrier API, version 2"@en ;
+    dcterms:replaces hub:carrierApi ;
+    ph:providedBy hub:apiGateway ;
+    ph:protocol ph:https ;
+    ph:apiVersion "2" ;
+    ph:specification <https://api.parcelhub.example/carrier/v2/openapi.yaml> ;
+    ph:jsonLdContext <https://api.parcelhub.example/carrier/v2/context.jsonld> ;
+    ph:receives api:BookingRequest, api:CancellationRequest ;
+    ph:sends api:BookingResponse, api:CancellationResponse .
+
+hub:parcelHub ph:hasInterface hub:carrierApiV2 .

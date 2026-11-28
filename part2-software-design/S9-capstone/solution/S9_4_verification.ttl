@@ -1,0 +1,47 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Capstone reference design, step 7: a software requirement, the claims and
+# the test cases.
+
+# SR-10 gives the locker 15 minutes. A reading every 30 seconds finds a fault
+# within a minute, so the 15-minute rule starts at most a minute late.
+hub:SWR-05 a ph:SoftwareRequirement ;
+    dcterms:identifier "SWR-05" ;
+    rdfs:label "Temperature sampling"@en ;
+    ph:statement "The temperature monitor shall read each chilled compartment at least once a minute."@en ;
+    ph:appliesTo hub:temperatureMonitor ;
+    ph:decomposes hub:SR-10 ;
+    ph:constrains ph:samplingInterval ;
+    ph:maximum 60 .
+
+hub:parcelHub ph:satisfies hub:SR-08, hub:SR-09, hub:SR-10, hub:SR-11 .
+hub:temperatureMonitor ph:satisfies hub:SWR-05 .
+
+# The design gives no value for the temperature. The cooling unit holds it,
+# so a test measures it.
+hub:TC-08 a ph:TestCase ;
+    dcterms:identifier "TC-08" ;
+    rdfs:label "Chilled range"@en ;
+    ph:method ph:test ;
+    ph:exercises hub:parcelHub ;
+    ph:verifies hub:SR-08, hub:SR-09 ;
+    ph:procedure "In a climate chamber at 35 °C and at -10 °C, keep four chilled compartments full for 72 hours, and log their temperature every minute."@en .
+
+hub:TC-09 a ph:TestCase ;
+    dcterms:identifier "TC-09" ;
+    rdfs:label "Unsafe parcel blocked"@en ;
+    ph:method ph:test ;
+    ph:exercises hub:parcelHub ;
+    ph:verifies hub:SR-10 ;
+    ph:procedure "Disconnect a locker, switch off its cooling unit for 20 minutes, and check that the pickup code of the chilled parcel is refused."@en .
+
+hub:TC-10 a ph:TestCase ;
+    dcterms:identifier "TC-10" ;
+    rdfs:label "Sampling interval"@en ;
+    ph:method ph:inspection ;
+    ph:exercises hub:temperatureMonitor ;
+    ph:verifies hub:SWR-05 ;
+    ph:procedure "Read the configuration and the logs of the temperature monitor, and check the time between readings."@en .

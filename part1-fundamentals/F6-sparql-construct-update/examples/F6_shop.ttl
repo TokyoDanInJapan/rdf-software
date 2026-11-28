@@ -1,0 +1,47 @@
+@prefix ex:   <https://shop.example/ns#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Module F6 example data. The worked example and the exercise transform this
+# graph. tools/query.py prints the result and never changes this file.
+
+# ---------------------------------------------------------------------------
+# The part of the vocabulary that the exercise migrates
+# ---------------------------------------------------------------------------
+ex:replicas a rdf:Property ;
+    rdfs:label "replicas"@en ;
+    rdfs:comment "The number of copies of the service that run at the same time."@en .
+
+# ---------------------------------------------------------------------------
+# Services
+# ---------------------------------------------------------------------------
+ex:storefront a ex:Service ;
+    ex:ownedBy ex:webTeam ;
+    ex:replicas 4 ;
+    ex:dependsOn ex:search, ex:basket .
+
+ex:search a ex:Service ;
+    ex:ownedBy ex:discoveryTeam ;
+    ex:replicas 2 .
+
+ex:catalogue a ex:Service ;
+    ex:ownedBy ex:discoveryTeam ;
+    ex:replicas 3 .
+
+ex:basket a ex:Service ;
+    ex:ownedBy ex:basketTeam ;
+    ex:replicas 3 ;
+    ex:dependsOn ex:catalogue .
+
+ex:checkout a ex:Service ;
+    ex:ownedBy ex:paymentsTeam ;
+    ex:replicas 3 ;
+    ex:dependsOn ex:basket, ex:payments .
+
+ex:payments a ex:Service ;
+    ex:ownedBy ex:paymentsTeam ;
+    ex:replicas 2 .
+
+ex:recommendations a ex:Service ;
+    ex:replicas 1 ;
+    ex:dependsOn ex:catalogue .

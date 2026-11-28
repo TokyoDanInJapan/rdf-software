@@ -1,0 +1,42 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex:   <https://course.example/f0#> .
+@prefix chk:  <https://course.example/f0/checks#> .
+
+# Checks for module F0. Module F7 explains how shapes work.
+
+chk:ServiceShape a sh:NodeShape ;
+    sh:targetClass ex:Service ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "A service needs exactly one rdfs:label, as a string." ;
+    ] ;
+    sh:property [
+        sh:path ex:replicas ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:message "A service needs exactly one ex:replicas value: a whole number of at least 1, such as 2." ;
+    ] ;
+    sh:property [
+        sh:path ex:ownedBy ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class ex:Team ;
+        sh:message "A service needs exactly one owner (ex:ownedBy), and the owner must be an ex:Team." ;
+    ] .
+
+chk:TeamShape a sh:NodeShape ;
+    sh:targetClass ex:Team ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "A team needs exactly one rdfs:label, as a string." ;
+    ] .

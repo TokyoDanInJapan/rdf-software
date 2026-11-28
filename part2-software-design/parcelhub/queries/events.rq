@@ -1,0 +1,21 @@
+PREFIX ph:   <https://parcelhub.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Every event, the component that raises it, and the states that react to it.
+# An event that no state reacts to is either a command to another component
+# (it has a receiver) or a report that nothing uses yet.
+SELECT ?event ?raisedBy ?receivedBy
+       (GROUP_CONCAT(DISTINCT COALESCE(?state, ""); SEPARATOR=", ") AS ?triggersIn)
+WHERE {
+    ?e a ph:Event ;
+        rdfs:label ?event ;
+        ph:raisedBy/rdfs:label ?raisedBy .
+    OPTIONAL { ?e ph:receivedBy/rdfs:label ?receiver }
+    OPTIONAL {
+        ?s ph:transition/ph:trigger ?e ;
+            rdfs:label ?state .
+    }
+    BIND (COALESCE(?receiver, "") AS ?receivedBy)
+}
+GROUP BY ?event ?raisedBy ?receivedBy
+ORDER BY ?event

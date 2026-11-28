@@ -1,0 +1,40 @@
+@prefix ex:   <https://shop.example/ns#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+# Module F4 example and exercise input: a vocabulary with a little OWL, and
+# three triples of data. Predict what a reasoner infers before you run it.
+
+# ---------------------------------------------------------------------------
+# Vocabulary
+# ---------------------------------------------------------------------------
+ex:Component a rdfs:Class .
+
+ex:Service a rdfs:Class ;
+    rdfs:subClassOf ex:Component .
+
+ex:Team a rdfs:Class .
+
+ex:dependsOn a rdf:Property, owl:TransitiveProperty ;
+    rdfs:domain ex:Component ;
+    rdfs:range ex:Component .
+
+ex:callsApiOf a rdf:Property ;
+    rdfs:subPropertyOf ex:dependsOn ;
+    rdfs:domain ex:Service ;
+    rdfs:range ex:Service .
+
+ex:ownedBy a rdf:Property ;
+    rdfs:domain ex:Component ;
+    rdfs:range ex:Team .
+
+ex:owns a rdf:Property ;
+    owl:inverseOf ex:ownedBy .
+
+# ---------------------------------------------------------------------------
+# Data
+# ---------------------------------------------------------------------------
+ex:basket ex:callsApiOf ex:catalogue .
+ex:catalogue ex:dependsOn ex:productDatabase .
+ex:catalogue ex:ownedBy ex:discoveryTeam .

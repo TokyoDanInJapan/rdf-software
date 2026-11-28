@@ -1,0 +1,61 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://shop.example/ns#> .
+@prefix shp:  <https://shop.example/shapes#> .
+
+shp: sh:declare [
+    sh:prefix "ex" ;
+    sh:namespace "https://shop.example/ns#"^^xsd:anyURI
+] .
+
+# Module F7 solution: the shapes for the shop's services.
+
+shp:ServiceShape a sh:NodeShape ;
+    sh:targetClass ex:Service ;
+    sh:property [
+        sh:path rdfs:label ;
+        # At least one of the labels is in English. sh:languageIn on its own
+        # would require every label to be in English.
+        sh:qualifiedValueShape [ sh:languageIn ( "en" ) ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:message "A service needs an English label." ;
+    ] ;
+    sh:property [
+        sh:path ex:ownedBy ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class ex:Team ;
+        sh:message "A service needs exactly one owner, and the owner must be an ex:Team." ;
+    ] ;
+    sh:property [
+        sh:path ex:replicas ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:message "A service needs exactly one ex:replicas value: a whole number of at least 1." ;
+    ] ;
+    sh:property [
+        sh:path ex:lifecycle ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( ex:experimental ex:production ex:retired ) ;
+        sh:message "A service needs one lifecycle stage: ex:experimental, ex:production or ex:retired." ;
+    ] .
+
+shp:NoRetiredDependencyShape a sh:NodeShape ;
+    sh:targetClass ex:Service ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "{$this} is in production, but it depends on {?component}, which is retired." ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this ?component
+            WHERE {
+                $this ex:lifecycle ex:production ;
+                    ex:dependsOn ?component .
+                ?component ex:lifecycle ex:retired .
+            }
+        """ ;
+    ] .

@@ -1,0 +1,126 @@
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix chk:     <https://parcelhub.example/checks/s9#> .
+
+# Checks for the capstone. They find your work through two IRIs that the
+# brief gives, hub:groceryChain and hub:temperatureMonitor, and check that
+# each deliverable is there. The case study's shapes, through include.txt,
+# check that it follows the rules of every view. A reviewer judges the rest,
+# with the rubric in the module's README.
+
+chk: sh:declare [ sh:prefix "ph" ; sh:namespace "https://parcelhub.example/ns#"^^xsd:anyURI ] ,
+    [ sh:prefix "hub" ; sh:namespace "https://parcelhub.example/id/"^^xsd:anyURI ] .
+
+# Step 1: context
+chk:GroceryChainShape a sh:NodeShape ;
+    sh:targetNode hub:groceryChain ;
+    sh:property [ sh:path rdf:type ; sh:minCount 1 ;
+        sh:message "Describe hub:groceryChain as an actor: a ph:ExternalSystem or a ph:PersonRole." ] ;
+    sh:property [ sh:path [ sh:inversePath ph:actor ] ; sh:minCount 1 ;
+        sh:message "Step 1: the grocery chain is an actor of a use case." ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Step 4: the grocery chain connects through a new external interface, which sends or receives messages." ;
+        sh:prefixes chk: ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                FILTER NOT EXISTS {
+                    $this ph:connectsThrough ?interface .
+                    ?interface ph:sends|ph:receives ?message .
+                    FILTER (?interface NOT IN (hub:carrierApi, hub:recipientApi, hub:touchPanel, hub:messaging))
+                }
+            }
+        """ ;
+    ] ;
+    # Step 2: requirements
+    sh:property [ sh:path [ sh:inversePath ph:stakeholder ] ; sh:minCount 1 ;
+        sh:message "Step 2: the grocery chain is the stakeholder of at least one need." ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Step 2: {?count} system requirements are derived from the grocery chain's needs, and {?measurable} of them have a limit. Write at least three, and at least two with a limit." ;
+        sh:prefixes chk: ;
+        sh:select """
+            SELECT $this (COUNT(DISTINCT ?requirement) AS ?count) (COUNT(DISTINCT ?limited) AS ?measurable)
+            WHERE {
+                OPTIONAL {
+                    ?need ph:stakeholder $this .
+                    ?requirement a ph:SystemRequirement ;
+                        ph:derivedFrom ?need .
+                    OPTIONAL { ?requirement ph:constrains ?property . BIND (?requirement AS ?limited) }
+                }
+            }
+            GROUP BY $this
+            HAVING (COUNT(DISTINCT ?requirement) < 3 || COUNT(DISTINCT ?limited) < 2)
+        """ ;
+    ] ;
+    # Step 7: verification
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Step 7: a software requirement decomposes one of the grocery chain's system requirements, and a test case verifies one of them." ;
+        sh:prefixes chk: ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                FILTER NOT EXISTS {
+                    ?need ph:stakeholder $this .
+                    ?requirement ph:derivedFrom ?need .
+                    ?software a ph:SoftwareRequirement ;
+                        ph:decomposes ?requirement .
+                    ?test ph:verifies ?verified .
+                    FILTER (?verified IN (?requirement, ?software))
+                }
+            }
+        """ ;
+    ] .
+
+# Steps 3 and 5: the component, and its behaviour
+chk:TemperatureMonitorShape a sh:NodeShape ;
+    sh:targetNode hub:temperatureMonitor ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:Component ;
+        sh:message "Step 3: hub:temperatureMonitor is a ph:Component." ] ;
+    sh:property [ sh:path ph:partOf ; sh:hasValue hub:lockerFirmware ;
+        sh:message "Step 3: the temperature monitor is part of the locker firmware." ] ;
+    sh:property [ sh:path ph:exhibits ; sh:minCount 1 ;
+        sh:message "Step 5: the temperature monitor exhibits a state machine." ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Step 5: a state of the temperature monitor's state machine needs a 15-minute timeout for the unsafe rule: ph:after 0.25." ;
+        sh:prefixes chk: ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                FILTER NOT EXISTS {
+                    $this ph:exhibits/ph:hasState/ph:transition/ph:after ?hours .
+                    FILTER (?hours = 0.25)
+                }
+            }
+        """ ;
+    ] .
+
+# Step 6: a variation point and a configuration of your own
+chk:DeploymentShape a sh:NodeShape ;
+    sh:targetNode hub:parcelHub ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Step 6: add a variation point for refrigeration, and a configuration of your own that selects one of its options." ;
+        sh:prefixes chk: ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                FILTER NOT EXISTS {
+                    ?point a ph:VariationPoint ;
+                        ph:option ?option .
+                    FILTER (?point NOT IN (hub:lockerBoard, hub:lockerConnection, hub:cloudHosting))
+                    ?configuration a ph:Configuration ;
+                        ph:selects ?option .
+                    FILTER (?configuration NOT IN (hub:cityNetwork, hub:campusNetwork))
+                }
+            }
+        """ ;
+    ] .

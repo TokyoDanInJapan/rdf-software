@@ -1,0 +1,15 @@
+PREFIX ph:   <https://parcelhub.example/ns#>
+PREFIX hub:  <https://parcelhub.example/id/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Every component that depends on the parcel database, directly or
+# indirectly, with its owning team: the people to call when it fails.
+# Change the IRI in VALUES to ask about another component.
+SELECT DISTINCT ?component ?team
+WHERE {
+    VALUES ?failed { hub:parcelDatabase }
+    ?c (ph:dependsOn|ph:calls|ph:sendsEventsTo)+ ?failed ;
+        rdfs:label ?component ;
+        ph:ownedBy/rdfs:label ?team .
+}
+ORDER BY ?component

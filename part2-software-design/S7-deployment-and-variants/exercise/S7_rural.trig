@@ -1,0 +1,27 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Module S7 exercise: lockers at remote sites, with no LTE coverage and no
+# wired network. This file adds to the case study. Do not edit the case study
+# files. Run `python tools/check.py S7`. The checker applies the case study's
+# rules to each configuration on its own: the triples outside the named
+# graphs, plus one named graph.
+
+# TODO 1: Add hub:satelliteModem, a ph:NetworkConnection, as an option of the
+#         variation point hub:lockerConnection. Write it outside the named
+#         graphs, because every configuration may choose it.
+
+# TODO 2: Add the configuration hub:ruralNetwork in a named graph of its own,
+#         with the same name. It selects public cloud hosting, the satellite
+#         modem and the standard board. The satellite modem needs a driver in
+#         the locker firmware, hub:satelliteDriver: firmware written in C,
+#         owned by the edge team, in the edge layer, using 20 MiB. Only the
+#         rural network has the driver.
+#
+# TODO 3: The check now reports that the software on the standard board needs
+#         260 MiB. The product team decides that rural lockers get a larger
+#         board: hub:largeBoard, an embedded board with 4 cores, 1024 MiB of
+#         memory and a budget of 512 MiB. Add it as an option of
+#         hub:lockerBoard, and select it in the rural network.

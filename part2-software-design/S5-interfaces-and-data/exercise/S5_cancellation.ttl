@@ -1,0 +1,29 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix api:     <https://parcelhub.example/api/> .
+@prefix msg:     <https://parcelhub.example/shapes/messages#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Module S5 exercise: version 2 of the Carrier API adds cancellations, for the
+# use case hub:cancelBooking from module S2. This file adds to the case study.
+# Run `python tools/check.py S5`. The checker applies the case study's rules,
+# and tests your message contracts against the messages in checks/cases/.
+
+# TODO 1: Add two messages to the API vocabulary, as subclasses of api:Message:
+#         api:CancellationRequest, with a bookingId, and
+#         api:CancellationResponse, with a bookingId and api:cancelled, a new
+#         boolean field that you define too.
+
+# TODO 2: Write a closed contract for each message, as in
+#         shapes/PH04_Messages.shapes.ttl. Every field is required.
+
+# TODO 3: Add the interface hub:carrierApiV2: version "2" of the Carrier API,
+#         over HTTPS, provided by the API gateway, with its specification and
+#         JSON-LD context at https://api.parcelhub.example/carrier/v2/. It
+#         receives booking and cancellation requests, and sends booking and
+#         cancellation responses. It replaces hub:carrierApi (dcterms:replaces),
+#         and it is an interface of hub:parcelHub.

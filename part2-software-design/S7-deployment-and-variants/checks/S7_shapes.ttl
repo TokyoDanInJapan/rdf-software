@@ -1,0 +1,50 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ph:   <https://parcelhub.example/ns#> .
+@prefix hub:  <https://parcelhub.example/id/> .
+@prefix chk:  <https://parcelhub.example/checks/s7#> .
+
+# Checks for module S7. They apply to the whole graph at once. The case
+# study's shapes, through include.txt, apply to each configuration on its own:
+# one option for each variation point, the memory budget of each board, and
+# the rules for components.
+
+# TODO 1: the satellite modem is a new option.
+chk:SatelliteModemShape a sh:NodeShape ;
+    sh:targetNode hub:satelliteModem ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:NetworkConnection ;
+        sh:message "hub:satelliteModem is a ph:NetworkConnection." ] ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "hub:satelliteModem needs an rdfs:label." ] ;
+    sh:property [ sh:path [ sh:inversePath ph:option ] ; sh:hasValue hub:lockerConnection ;
+        sh:message "The satellite modem is an option of hub:lockerConnection." ] .
+
+# TODO 2: the rural network and its driver.
+chk:RuralNetworkShape a sh:NodeShape ;
+    sh:targetNode hub:ruralNetwork ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:Configuration ;
+        sh:message "hub:ruralNetwork is a ph:Configuration." ] ;
+    sh:property [ sh:path ph:selects ; sh:hasValue hub:publicCluster ;
+        sh:message "The rural network uses public cloud hosting: ph:selects hub:publicCluster." ] ;
+    sh:property [ sh:path ph:selects ; sh:hasValue hub:satelliteModem ;
+        sh:message "The rural network connects by satellite: ph:selects hub:satelliteModem." ] .
+
+chk:SatelliteDriverShape a sh:NodeShape ;
+    sh:targetNode hub:satelliteDriver ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:Component ;
+        sh:message "hub:satelliteDriver is a ph:Component." ] ;
+    sh:property [ sh:path ph:partOf ; sh:hasValue hub:lockerFirmware ;
+        sh:message "The driver is part of hub:lockerFirmware." ] ;
+    sh:property [ sh:path ph:memoryFootprint ; sh:hasValue 20 ;
+        sh:message "The driver uses 20 MiB: ph:memoryFootprint 20." ] .
+
+# TODO 3: the larger board, for the rural network.
+chk:LargeBoardShape a sh:NodeShape ;
+    sh:targetNode hub:largeBoard ;
+    sh:property [ sh:path [ sh:inversePath ph:option ] ; sh:hasValue hub:lockerBoard ;
+        sh:message "The large board is an option of hub:lockerBoard." ] ;
+    sh:property [ sh:path ph:memory ; sh:hasValue 1024 ; sh:message "The large board has 1024 MiB: ph:memory 1024." ] ;
+    sh:property [ sh:path ph:memoryBudget ; sh:hasValue 512 ;
+        sh:message "Half of the large board is headroom: ph:memoryBudget 512." ] ;
+    sh:property [ sh:path [ sh:inversePath ph:selects ] ; sh:hasValue hub:ruralNetwork ;
+        sh:message "The rural network selects the large board." ] .

@@ -1,0 +1,11 @@
+PREFIX ph:   <https://parcelhub.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Every team with the components that it owns.
+SELECT ?team (COUNT(?c) AS ?count) (GROUP_CONCAT(?component; SEPARATOR=", ") AS ?components)
+WHERE {
+    ?c ph:ownedBy/rdfs:label ?team ;
+        rdfs:label ?component .
+}
+GROUP BY ?team
+ORDER BY DESC(?count) ?team

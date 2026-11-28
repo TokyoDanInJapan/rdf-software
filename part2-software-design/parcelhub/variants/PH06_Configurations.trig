@@ -1,0 +1,27 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# The configurations of ParcelHub (module S7). Each configuration is a named
+# graph, named after the configuration. It holds the statements that are true
+# only in that configuration. A check of one configuration reads the case
+# study's data and that one graph:
+#
+#   python tools/validate.py --each-graph --shapes ... data/*.ttl variants/PH06_Configurations.trig
+
+# Public lockers in a city.
+hub:cityNetwork {
+    hub:cityNetwork a ph:Configuration ;
+        rdfs:label "City network"@en ;
+        dcterms:description "Public lockers in a city, with public cloud hosting and LTE connections."@en ;
+        ph:selects hub:standardBoard, hub:lteModem, hub:publicCluster .
+}
+
+# Lockers inside one company campus.
+hub:campusNetwork {
+    hub:campusNetwork a ph:Configuration ;
+        rdfs:label "Campus network"@en ;
+        dcterms:description "Lockers inside one company campus, with on-premises hosting and wired connections."@en ;
+        ph:selects hub:standardBoard, hub:ethernetAdapter, hub:campusServer .
+}

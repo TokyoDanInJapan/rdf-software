@@ -1,0 +1,23 @@
+@prefix ex:   <https://shop.example/ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Module F2 solution: the catalogue service as tidy Turtle.
+
+ex:catalogue a ex:Service ;
+    rdfs:label "Catalogue"@en, "カタログ"@ja ;
+    ex:replicas 2 ;
+    ex:cpuLimit 0.5 ;
+    ex:public true ;
+    ex:timeout "PT5S"^^xsd:duration ;
+    ex:ownedBy ex:discoveryTeam ;
+    ex:dependsOn ex:productDatabase, ex:searchIndex ;
+    ex:repository <https://git.shop.example/catalogue> ;
+    ex:endpoint [
+        ex:path "/api/products" ;
+        ex:method "GET"
+    ] ;
+    ex:locales ( "en" "de" "ja" ) .
+
+ex:discoveryTeam a ex:Team ;
+    rdfs:label "Discovery team"@en .

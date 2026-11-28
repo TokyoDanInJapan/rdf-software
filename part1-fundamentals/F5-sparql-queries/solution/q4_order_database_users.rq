@@ -1,0 +1,10 @@
+PREFIX ex:   <https://shop.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Question 4: the services that depend on the order database, directly or
+# indirectly.
+SELECT DISTINCT ?service
+WHERE {
+    ?service a ex:Service ;
+        ex:dependsOn+ ex:orderDatabase .
+}

@@ -1,0 +1,29 @@
+@prefix ex:     <https://shop.example/ns#> .
+@prefix id:     <https://shop.example/id/> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix schema: <https://schema.org/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+
+# The graph that exercise/F8_catalogue.jsonld must give, once its @context is
+# complete.
+
+id:service-catalogue a ex:Catalogue ;
+    prov:wasAttributedTo id:platform-team ;
+    prov:wasGeneratedBy id:catalogue-export ;
+    prov:generatedAtTime "2026-11-28T02:00:00Z"^^xsd:dateTime ;
+    ex:includes id:search, id:basket .
+
+id:search a ex:Service ;
+    rdfs:label "Search"@en ;
+    ex:ownedBy id:discovery-team ;
+    ex:replicas 2 ;
+    ex:dependsOn id:search-index ;
+    schema:codeRepository <https://git.shop.example/search> .
+
+id:basket a ex:Service ;
+    rdfs:label "Basket"@en ;
+    ex:ownedBy id:basket-team ;
+    ex:replicas 3 ;
+    ex:dependsOn id:catalogue, id:session-cache ;
+    schema:codeRepository <https://git.shop.example/basket> .

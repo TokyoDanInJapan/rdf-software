@@ -1,0 +1,71 @@
+@prefix ex:      <https://shop.example/ns#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix schema:  <https://schema.org/> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+
+# Module F3 exercise. Extend the vocabulary for data stores, add a controlled
+# list of lifecycle stages with SKOS, then use the new terms in the data.
+# Run `python tools/check.py F3` to see what is still missing.
+
+# ---------------------------------------------------------------------------
+# The vocabulary so far, from the example
+# ---------------------------------------------------------------------------
+ex:Component a rdfs:Class ;
+    rdfs:label "Component"@en ;
+    rdfs:comment "Anything that a team builds, deploys or runs."@en .
+
+ex:Service a rdfs:Class ;
+    rdfs:subClassOf ex:Component ;
+    rdfs:label "Service"@en ;
+    rdfs:comment "A component that runs as a process and answers requests."@en .
+
+ex:Team a rdfs:Class ;
+    rdfs:subClassOf schema:Organization ;
+    rdfs:label "Team"@en ;
+    rdfs:comment "A group of people that owns components."@en .
+
+ex:ownedBy a rdf:Property ;
+    rdfs:label "owned by"@en ;
+    rdfs:comment "The team that is responsible for the component."@en ;
+    rdfs:domain ex:Component ;
+    rdfs:range ex:Team .
+
+# ---------------------------------------------------------------------------
+# New terms
+# ---------------------------------------------------------------------------
+
+# TODO 1: Define the class ex:DataStore, a kind of ex:Component.
+#         Give it an English label and an English comment, like the classes above.
+
+# TODO 2: Define the class ex:Cache, a kind of ex:DataStore.
+
+# TODO 3: Define the property ex:usesDataStore. Its subject is a service and its
+#         object is a data store. Give it a label and a comment.
+
+# TODO 4: Define ex:readsFrom and ex:writesTo as sub-properties of
+#         ex:usesDataStore, each with a label and a comment.
+
+# TODO 5: Reuse SKOS for a controlled list. Define the concept scheme
+#         ex:Lifecycle, and three concepts in it: ex:experimental,
+#         ex:production and ex:retired, each with an English skos:prefLabel.
+#         Then define the property ex:lifecycle, for any component, whose
+#         object is a skos:Concept.
+
+# ---------------------------------------------------------------------------
+# Data
+# ---------------------------------------------------------------------------
+
+ex:basketTeam a ex:Team ;
+    rdfs:label "Basket team"@en .
+
+ex:basket a ex:Service ;
+    rdfs:label "Basket"@en ;
+    ex:ownedBy ex:basketTeam .
+
+# TODO 6: Describe ex:sessionCache, a cache with the label "Session cache",
+#         owned by the basket team and in production.
+#         Then say that the basket writes to the session cache.

@@ -1,0 +1,8 @@
+{
+  "@context": "../api/carrier-v1.context.jsonld",
+  "type": "BookingRequest",
+  "parcelId": "PX-2026-0001",
+  "size": "medium",
+  "recipientPhone": "+81312345678",
+  "preferredLockerId": "L-SHIBUYA-04"
+}

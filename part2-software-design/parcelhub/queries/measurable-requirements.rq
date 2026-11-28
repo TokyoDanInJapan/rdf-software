@@ -1,0 +1,20 @@
+PREFIX ph:      <https://parcelhub.example/ns#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX qudt:    <http://qudt.org/schema/qudt/>
+
+# Every measurable requirement, with the property that it constrains, its
+# limit and the unit. The unit comes from the property, so the requirement
+# does not repeat it.
+SELECT ?requirement ?property ?kind ?limit ?unit
+WHERE {
+    ?r dcterms:identifier ?requirement ;
+        ph:constrains ?property .
+    VALUES (?limitProperty ?kind) {
+        (ph:maximum "at most")
+        (ph:minimum "at least")
+        (ph:requiredValue "exactly")
+    }
+    ?r ?limitProperty ?limit .
+    OPTIONAL { ?property qudt:hasUnit ?unit }
+}
+ORDER BY ?requirement

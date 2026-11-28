@@ -1,0 +1,45 @@
+{
+  "@context": {
+    "@base": "https://shop.example/id/",
+    "@vocab": "https://shop.example/ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "schema": "https://schema.org/",
+    "prov": "http://www.w3.org/ns/prov#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "id": "@id",
+    "type": "@type",
+    "name": { "@id": "rdfs:label", "@language": "en" },
+    "owner": { "@id": "ownedBy", "@type": "@id" },
+    "dependsOn": { "@type": "@id" },
+    "repository": { "@id": "schema:codeRepository", "@type": "@id" },
+    "services": { "@id": "includes", "@type": "@id" },
+    "attributedTo": { "@id": "prov:wasAttributedTo", "@type": "@id" },
+    "generatedBy": { "@id": "prov:wasGeneratedBy", "@type": "@id" },
+    "generatedAt": { "@id": "prov:generatedAtTime", "@type": "xsd:dateTime" }
+  },
+  "id": "service-catalogue",
+  "type": "Catalogue",
+  "attributedTo": "platform-team",
+  "generatedBy": "catalogue-export",
+  "generatedAt": "2026-11-28T02:00:00Z",
+  "services": [
+    {
+      "id": "search",
+      "type": "Service",
+      "name": "Search",
+      "owner": "discovery-team",
+      "replicas": 2,
+      "dependsOn": ["search-index"],
+      "repository": "https://git.shop.example/search"
+    },
+    {
+      "id": "basket",
+      "type": "Service",
+      "name": "Basket",
+      "owner": "basket-team",
+      "replicas": 3,
+      "dependsOn": ["catalogue", "session-cache"],
+      "repository": "https://git.shop.example/basket"
+    }
+  ]
+}

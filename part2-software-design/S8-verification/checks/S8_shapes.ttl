@@ -1,0 +1,35 @@
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix chk:     <https://parcelhub.example/checks/s8#> .
+
+# Checks for module S8. The case study's shapes also apply, through
+# include.txt. They check the identifiers, the statement, the claim and the
+# test case's subject.
+
+# TODO 1: the software requirement.
+chk:SWR04Shape a sh:NodeShape ;
+    sh:targetNode hub:SWR-04 ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:SoftwareRequirement ;
+        sh:message "hub:SWR-04 is a ph:SoftwareRequirement." ] ;
+    sh:property [ sh:path ph:appliesTo ; sh:hasValue hub:cloudBackend ;
+        sh:message "SWR-04 applies to hub:cloudBackend." ] ;
+    sh:property [ sh:path ph:decomposes ; sh:hasValue hub:SR-03 ; sh:message "SWR-04 decomposes SR-03." ] ;
+    sh:property [ sh:path ph:constrains ; sh:hasValue ph:notificationDelay ;
+        sh:message "SWR-04 constrains ph:notificationDelay." ] ;
+    sh:property [ sh:path ph:maximum ; sh:hasValue 45 ; sh:message "The budget is at most 45 seconds: ph:maximum 45." ] .
+
+# TODO 2 and 3: the claim and the test case.
+chk:ClaimShape a sh:NodeShape ;
+    sh:targetNode hub:cloudBackend ;
+    sh:property [ sh:path ph:satisfies ; sh:hasValue hub:SWR-04 ;
+        sh:message "The cloud back end claims to satisfy SWR-04: ph:satisfies hub:SWR-04." ] .
+
+chk:TC03Shape a sh:NodeShape ;
+    sh:targetNode hub:TC-03 ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:TestCase ; sh:message "hub:TC-03 is a ph:TestCase." ] ;
+    sh:property [ sh:path ph:verifies ; sh:hasValue hub:SWR-04 ; sh:message "TC-03 verifies SWR-04." ] ;
+    sh:property [ sh:path ph:method ; sh:hasValue ph:test ; sh:message "TC-03 is a test: ph:method ph:test." ] .

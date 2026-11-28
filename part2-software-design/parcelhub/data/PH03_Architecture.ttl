@@ -1,0 +1,223 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# The logical architecture of ParcelHub (module S4): the components that
+# realise the black box, the teams that own them, how they depend on each
+# other, and the chains whose values give the black-box properties.
+# The values are those of the SysML v2 case study.
+
+# ===========================================================================
+# Teams
+# ===========================================================================
+hub:edgeTeam a ph:Team ; rdfs:label "Edge team"@en .
+hub:platformTeam a ph:Team ; rdfs:label "Platform team"@en .
+hub:parcelsTeam a ph:Team ; rdfs:label "Parcels team"@en .
+hub:securityTeam a ph:Team ; rdfs:label "Security team"@en .
+hub:operationsTeam a ph:Team ; rdfs:label "Operations team"@en .
+
+# ===========================================================================
+# The white box: the top-level components that realise the system
+# ===========================================================================
+hub:parcelHub ph:realizedBy hub:lockerFirmware, hub:cloudBackend, hub:operatorPortal .
+
+# ===========================================================================
+# Locker firmware (edge)
+# ===========================================================================
+hub:lockerFirmware a ph:Component ;
+    rdfs:label "Locker firmware"@en ;
+    dcterms:description "All the software that runs on one locker unit."@en ;
+    ph:componentKind ph:firmware ;
+    ph:technology "Embedded Linux" ;
+    ph:ownedBy hub:edgeTeam ;
+    ph:layer ph:edge .
+
+hub:touchScreenUi a ph:Component ;
+    rdfs:label "Touchscreen UI"@en ;
+    ph:componentKind ph:firmware ;
+    ph:technology "Qt/QML" ;
+    ph:ownedBy hub:edgeTeam ;
+    ph:layer ph:edge ;
+    ph:partOf hub:lockerFirmware ;
+    ph:calls hub:accessControl ;
+    ph:processingTime 0.15 ;
+    ph:memoryFootprint 120 .
+
+hub:accessControl a ph:Component ;
+    rdfs:label "Access control"@en ;
+    dcterms:description "Hashes the entered code, looks it up in the code cache and checks its expiry."@en ;
+    ph:componentKind ph:firmware ;
+    ph:technology "Rust" ;
+    ph:ownedBy hub:edgeTeam ;
+    ph:layer ph:edge ;
+    ph:partOf hub:lockerFirmware ;
+    ph:calls hub:codeCache, hub:compartmentManager ;
+    ph:processingTime 0.05 ;
+    ph:memoryFootprint 16 .
+
+hub:codeCache a ph:Component ;
+    rdfs:label "Code cache"@en ;
+    dcterms:description "The local store of pickup-code hashes. The locker can check codes without the cloud for as long as it keeps the entries."@en ;
+    ph:componentKind ph:dataStore ;
+    ph:technology "SQLite" ;
+    ph:ownedBy hub:edgeTeam ;
+    ph:layer ph:edge ;
+    ph:partOf hub:lockerFirmware ;
+    ph:retention 72 ;
+    ph:storesHashesOnly true ;
+    ph:memoryFootprint 32 .
+
+hub:compartmentManager a ph:Component ;
+    rdfs:label "Compartment manager"@en ;
+    ph:componentKind ph:firmware ;
+    ph:technology "Rust" ;
+    ph:ownedBy hub:edgeTeam ;
+    ph:layer ph:edge ;
+    ph:partOf hub:lockerFirmware ;
+    ph:calls hub:doorDriver ;
+    ph:processingTime 0.02 ;
+    ph:memoryFootprint 24 .
+
+# The processing time of the door driver is the time that the lock takes to open.
+hub:doorDriver a ph:Component ;
+    rdfs:label "Door driver"@en ;
+    dcterms:description "Drives the electromagnetic locks and reads the door sensors."@en ;
+    ph:componentKind ph:firmware ;
+    ph:technology "C" ;
+    ph:ownedBy hub:edgeTeam ;
+    ph:layer ph:edge ;
+    ph:partOf hub:lockerFirmware ;
+    ph:processingTime 0.8 ;
+    ph:memoryFootprint 8 .
+
+hub:cloudConnector a ph:Component ;
+    rdfs:label "Cloud connector"@en ;
+    dcterms:description "Keeps the MQTT session to the cloud, buffers events while offline and updates the code cache."@en ;
+    ph:componentKind ph:firmware ;
+    ph:technology "Rust" ;
+    ph:ownedBy hub:edgeTeam ;
+    ph:layer ph:edge ;
+    ph:partOf hub:lockerFirmware ;
+    ph:calls hub:codeCache ;
+    ph:sendsEventsTo hub:lockerFleetService ;
+    ph:memoryFootprint 40 .
+
+# ===========================================================================
+# Cloud back end
+# ===========================================================================
+hub:cloudBackend a ph:Component ;
+    rdfs:label "Cloud back end"@en ;
+    dcterms:description "All the ParcelHub cloud services."@en ;
+    ph:componentKind ph:subsystem ;
+    ph:technology "Kubernetes" ;
+    ph:ownedBy hub:platformTeam ;
+    ph:layer ph:cloud .
+
+hub:apiGateway a ph:Component ;
+    rdfs:label "API gateway"@en ;
+    ph:componentKind ph:gateway ;
+    ph:technology "Envoy" ;
+    ph:ownedBy hub:platformTeam ;
+    ph:layer ph:cloud ;
+    ph:partOf hub:cloudBackend ;
+    ph:calls hub:bookingService ;
+    ph:availability 0.9995 ;
+    ph:processingTime 0.01 .
+
+hub:bookingService a ph:Component ;
+    rdfs:label "Booking service"@en ;
+    dcterms:description "Owns bookings and the lifecycle of each parcel."@en ;
+    ph:componentKind ph:service ;
+    ph:technology "Kotlin" ;
+    ph:ownedBy hub:parcelsTeam ;
+    ph:layer ph:cloud ;
+    ph:partOf hub:cloudBackend ;
+    ph:calls hub:parcelDatabase ;
+    ph:sendsEventsTo hub:accessCodeService ;
+    ph:availability 0.999 ;
+    ph:processingTime 0.2 .
+
+hub:accessCodeService a ph:Component ;
+    rdfs:label "Access code service"@en ;
+    dcterms:description "Generates pickup codes, stores only their hashes and enforces their expiry."@en ;
+    ph:componentKind ph:service ;
+    ph:technology "Go" ;
+    ph:ownedBy hub:securityTeam ;
+    ph:layer ph:cloud ;
+    ph:partOf hub:cloudBackend ;
+    ph:calls hub:parcelDatabase ;
+    ph:sendsEventsTo hub:notificationService, hub:lockerFleetService ;
+    ph:codeExpiry 72 ;
+    ph:storesHashesOnly true ;
+    ph:processingTime 0.1 .
+
+hub:notificationService a ph:Component ;
+    rdfs:label "Notification service"@en ;
+    ph:componentKind ph:service ;
+    ph:technology "Kotlin" ;
+    ph:ownedBy hub:parcelsTeam ;
+    ph:layer ph:cloud ;
+    ph:partOf hub:cloudBackend ;
+    ph:processingTime 0.2 ;
+    ph:dispatchDelay 20 .
+
+hub:lockerFleetService a ph:Component ;
+    rdfs:label "Locker fleet service"@en ;
+    dcterms:description "Ends the MQTT links of all lockers and relays their events."@en ;
+    ph:componentKind ph:service ;
+    ph:technology "Go" ;
+    ph:ownedBy hub:edgeTeam ;
+    ph:layer ph:cloud ;
+    ph:partOf hub:cloudBackend ;
+    ph:sendsEventsTo hub:bookingService, hub:cloudConnector ;
+    ph:processingTime 0.1 .
+
+hub:parcelDatabase a ph:Component ;
+    rdfs:label "Parcel database"@en ;
+    ph:componentKind ph:dataStore ;
+    ph:technology "PostgreSQL" ;
+    ph:ownedBy hub:platformTeam ;
+    ph:layer ph:cloud ;
+    ph:partOf hub:cloudBackend ;
+    ph:availability 0.9999 .
+
+# ===========================================================================
+# Client applications
+# ===========================================================================
+hub:operatorPortal a ph:Component ;
+    rdfs:label "Operator portal"@en ;
+    dcterms:description "The web application in which operators monitor lockers and manage faults."@en ;
+    ph:componentKind ph:webApp ;
+    ph:technology "TypeScript and React" ;
+    ph:ownedBy hub:operationsTeam ;
+    ph:layer ph:client ;
+    ph:calls hub:apiGateway .
+
+# ===========================================================================
+# Chains that give the black-box properties
+# ===========================================================================
+
+# Touchscreen, access control, compartment manager, door driver.
+# 0.15 + 0.05 + 0.02 + 0.8 = 1.02 s
+hub:unlockChain a ph:Chain ;
+    rdfs:label "Unlock path"@en ;
+    ph:determines ph:doorOpenLatency ;
+    ph:aggregation ph:sum ;
+    ph:worksOffline true ;
+    ph:stage hub:touchScreenUi, hub:accessControl, hub:compartmentManager, hub:doorDriver .
+
+# Fleet service, booking service, access code service, notification service,
+# then the SMS provider. 0.1 + 0.2 + 0.1 + 0.2 + 20 = 20.6 s
+hub:notificationChain a ph:Chain ;
+    rdfs:label "Notification path"@en ;
+    ph:determines ph:notificationDelay ;
+    ph:aggregation ph:sum ;
+    ph:stage hub:lockerFleetService, hub:bookingService, hub:accessCodeService, hub:notificationService .
+
+# Gateway, booking service, database. 0.9995 x 0.999 x 0.9999, about 0.9984
+hub:apiChain a ph:Chain ;
+    rdfs:label "API request path"@en ;
+    ph:determines ph:apiAvailability ;
+    ph:aggregation ph:product ;
+    ph:stage hub:apiGateway, hub:bookingService, hub:parcelDatabase .

@@ -1,0 +1,35 @@
+@prefix ex:   <https://shop.example/ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Module F7 shape case.
+# why: A correct graph. Your shapes must accept it.
+
+ex:discoveryTeam a ex:Team ; rdfs:label "Discovery team"@en .
+ex:paymentsTeam a ex:Team ; rdfs:label "Payments team"@en .
+
+ex:search a ex:Service ;
+    rdfs:label "Search"@en ;
+    ex:ownedBy ex:discoveryTeam ;
+    ex:replicas 2 ;
+    ex:lifecycle ex:production .
+
+ex:payments a ex:Service ;
+    rdfs:label "Payments"@en, "決済"@ja ;
+    ex:ownedBy ex:paymentsTeam ;
+    ex:replicas 4 ;
+    ex:lifecycle ex:production ;
+    ex:dependsOn ex:search .
+
+ex:legacyBilling a ex:Service ;
+    rdfs:label "Legacy billing"@en ;
+    ex:ownedBy ex:paymentsTeam ;
+    ex:replicas 1 ;
+    ex:lifecycle ex:retired .
+
+# An experimental service may depend on a retired one.
+ex:recommendations a ex:Service ;
+    rdfs:label "Recommendations"@en ;
+    ex:ownedBy ex:discoveryTeam ;
+    ex:replicas 1 ;
+    ex:lifecycle ex:experimental ;
+    ex:dependsOn ex:legacyBilling .

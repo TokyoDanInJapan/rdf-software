@@ -1,0 +1,9 @@
+PREFIX ex:   <https://shop.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Question 4: which services depend on ex:orderDatabase, directly or
+# indirectly? Select ?service, and list each service once.
+SELECT ?service
+WHERE {
+    # TODO
+}

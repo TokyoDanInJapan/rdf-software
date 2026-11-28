@@ -1,0 +1,10 @@
+@prefix api: <https://parcelhub.example/api/> .
+@prefix m:   <https://api.parcelhub.example/messages/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Module S5 message case. Your contracts must accept these messages.
+# why: a correct request and a correct response
+
+m:request1 a api:CancellationRequest ; api:bookingId "B-48213" .
+m:response1 a api:CancellationResponse ; api:bookingId "B-48213" ; api:cancelled true .
+m:response2 a api:CancellationResponse ; api:bookingId "B-48214" ; api:cancelled false .

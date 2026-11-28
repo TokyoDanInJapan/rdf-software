@@ -1,0 +1,14 @@
+@prefix ex:   <https://shop.example/ns#> .
+
+# Module F4 exercise. Read examples/F4_shop.ttl, then write down every triple
+# that an OWL 2 RL reasoner adds to it. Leave out the trivial ones that
+# tools/infer.py hides, such as "every resource is an rdfs:Resource".
+# Run `python tools/check.py F4` to compare your predictions with the reasoner.
+
+# The first prediction, as an example. Calling an API is a kind of dependency.
+ex:basket ex:dependsOn ex:catalogue .
+
+# TODO 1: Which types follow from the domains and ranges? (rdfs:domain, rdfs:range)
+# TODO 2: Which types follow from the class hierarchy? (rdfs:subClassOf)
+# TODO 3: Which dependency follows because ex:dependsOn is transitive?
+# TODO 4: Which triple follows from owl:inverseOf?

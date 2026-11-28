@@ -1,0 +1,17 @@
+PREFIX ph:      <https://parcelhub.example/ns#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX rdfs:    <http://www.w3.org/2000/01/rdf-schema#>
+
+# Every stakeholder need with the system requirements that are derived from it.
+SELECT ?need ?label (GROUP_CONCAT(?requirement; SEPARATOR=", ") AS ?requirements)
+WHERE {
+    ?n a ph:StakeholderNeed ;
+        dcterms:identifier ?need ;
+        rdfs:label ?label .
+    OPTIONAL {
+        ?r ph:derivedFrom ?n ;
+            dcterms:identifier ?requirement .
+    }
+}
+GROUP BY ?need ?label
+ORDER BY ?need

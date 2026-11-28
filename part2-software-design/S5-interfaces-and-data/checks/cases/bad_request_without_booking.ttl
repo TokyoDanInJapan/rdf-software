@@ -1,0 +1,9 @@
+@prefix api: <https://parcelhub.example/api/> .
+@prefix m:   <https://api.parcelhub.example/messages/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Module S5 message case. Your contracts must reject this message.
+# why: the cancellation request does not say which booking to cancel
+# expect: m:request1 api:bookingId
+
+m:request1 a api:CancellationRequest .

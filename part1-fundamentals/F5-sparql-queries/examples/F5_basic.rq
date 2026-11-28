@@ -1,0 +1,12 @@
+PREFIX ex:   <https://shop.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# The services that the discovery team owns, with their English labels.
+SELECT ?service ?label
+WHERE {
+    ?service a ex:Service ;
+        ex:ownedBy ex:discoveryTeam ;
+        rdfs:label ?label .
+    FILTER (lang(?label) = "en")
+}
+ORDER BY ?label

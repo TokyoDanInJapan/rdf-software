@@ -1,0 +1,6 @@
+{
+  "@context": {
+    "@vocab": "https://parcelhub.example/api/",
+    "type": "@type"
+  }
+}

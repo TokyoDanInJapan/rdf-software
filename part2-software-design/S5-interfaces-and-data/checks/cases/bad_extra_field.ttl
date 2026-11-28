@@ -1,0 +1,9 @@
+@prefix api: <https://parcelhub.example/api/> .
+@prefix m:   <https://api.parcelhub.example/messages/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Module S5 message case. Your contracts must reject this message.
+# why: the request carries a field that the contract does not have, the recipient's phone number
+# expect: m:request1 api:recipientPhone
+
+m:request1 a api:CancellationRequest ; api:bookingId "B-48213" ; api:recipientPhone "+81312345678" .

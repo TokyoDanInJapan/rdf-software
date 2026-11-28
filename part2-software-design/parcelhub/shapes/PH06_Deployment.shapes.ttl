@@ -1,0 +1,164 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ph:   <https://parcelhub.example/ns#> .
+@prefix hub:  <https://parcelhub.example/id/> .
+@prefix phs:  <https://parcelhub.example/shapes#> .
+
+# The rules for the deployment view (module S7). They check one
+# configuration at a time: the case study's data and one named graph from
+# variants/. Run them with `validate.py --each-graph`, which the course check
+# does for you.
+
+phs: sh:declare [ sh:prefix "ph" ; sh:namespace "https://parcelhub.example/ns#"^^xsd:anyURI ] ,
+    [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] ,
+    [ sh:prefix "spdx" ; sh:namespace "https://spdx.org/rdf/3.0.1/terms/Software/"^^xsd:anyURI ] .
+
+# ===========================================================================
+# Platforms
+# ===========================================================================
+
+# A platform is a real platform of some kind, or a variation point that each
+# configuration resolves to a real one.
+phs:PlatformShape a sh:NodeShape ;
+    sh:targetClass ph:ExecutionPlatform ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "A platform needs an rdfs:label." ] ;
+    sh:or (
+        [ sh:class ph:VariationPoint ]
+        [ sh:path ph:platformKind ; sh:minCount 1 ; sh:maxCount 1 ]
+    ) ;
+    sh:message "A platform needs one ph:platformKind, unless it is a ph:VariationPoint." .
+
+phs:VariationPointShape a sh:NodeShape ;
+    sh:targetClass ph:VariationPoint ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "A variation point needs an rdfs:label." ] ;
+    sh:property [ sh:path ph:option ; sh:minCount 1 ; sh:message "A variation point needs at least one ph:option." ] .
+
+# Every component without parts runs on one platform: its own, or the
+# platform of a larger component that contains it.
+phs:DeployedShape a sh:NodeShape ;
+    sh:targetClass ph:Component ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "This component runs on {?count} platforms, but it must run on one: give it, or a component that contains it, one ph:deployedOn." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this (COUNT(DISTINCT ?platform) AS ?count)
+            WHERE {
+                FILTER NOT EXISTS { ?part ph:partOf $this }
+                OPTIONAL { $this ph:partOf*/ph:deployedOn ?platform }
+            }
+            GROUP BY $this
+            HAVING (COUNT(DISTINCT ?platform) != 1)
+        """ ;
+    ] .
+
+# ===========================================================================
+# Configurations
+# ===========================================================================
+phs:ConfigurationShape a sh:NodeShape ;
+    sh:targetClass ph:Configuration ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "A configuration needs an rdfs:label." ] ;
+    # One check, one configuration. Two configurations in one check mean
+    # that one of them is not in a named graph of its own.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "{?other} is in the same check as this configuration. Put each configuration in a named graph of its own." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?other
+            WHERE {
+                ?other a ph:Configuration .
+                FILTER (?other != $this)
+            }
+        """ ;
+    ] ;
+    # One option for each variation point.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The configuration selects {?count} options for '{?pointName}', but it must select one." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?pointName (COUNT(DISTINCT ?option) AS ?count)
+            WHERE {
+                ?point a ph:VariationPoint ;
+                    rdfs:label ?pointName .
+                OPTIONAL { ?point ph:option ?option . $this ph:selects ?option }
+            }
+            GROUP BY $this ?pointName
+            HAVING (COUNT(DISTINCT ?option) != 1)
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The configuration selects {?selection}, which is not an option of any variation point." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?selection
+            WHERE {
+                $this ph:selects ?selection .
+                FILTER NOT EXISTS { ?point ph:option ?selection }
+            }
+        """ ;
+    ] ;
+    # The memory budget of each platform, in this configuration. A component
+    # on a variation point runs on the option that the configuration selects.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The software on '{?platformName}' needs {?used} MiB, but its memory budget is {?budget} MiB." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?platformName ?used ?budget
+            WHERE {
+                {
+                    SELECT $this ?platform (SUM(?memory) AS ?used)
+                    WHERE {
+                        ?top ph:deployedOn ?placed .
+                        OPTIONAL { ?placed ph:option ?chosen . $this ph:selects ?chosen }
+                        BIND (COALESCE(?chosen, ?placed) AS ?platform)
+                        ?part ph:partOf* ?top ;
+                            ph:memoryFootprint ?memory .
+                    }
+                    GROUP BY $this ?platform
+                }
+                ?platform ph:memoryBudget ?budget ;
+                    rdfs:label ?platformName .
+                FILTER (?used > ?budget)
+            }
+        """ ;
+    ] .
+
+# A check of the deployment rules needs a configuration.
+phs:SomeConfigurationShape a sh:NodeShape ;
+    sh:targetNode hub:parcelHub ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "No configuration is in this check. Validate the deployment with --each-graph and a file of configurations." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this
+            WHERE { FILTER NOT EXISTS { ?configuration a ph:Configuration } }
+        """ ;
+    ] .
+
+# ===========================================================================
+# The SBOM. Every component that runs in the locker is a package in the
+# SBOM, with a version. This is a warning: the build writes the SBOM, so a
+# new component appears in it after the next build.
+# ===========================================================================
+phs:SbomShape a sh:NodeShape ;
+    sh:targetClass ph:Component ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "This component runs in the locker, but the SBOM has no package for it with a version." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                $this ph:layer ph:edge .
+                FILTER NOT EXISTS { $this spdx:packageVersion ?version }
+            }
+        """ ;
+    ] .

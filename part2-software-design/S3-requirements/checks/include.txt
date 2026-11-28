@@ -1,0 +1,6 @@
+# The exercise extends the ParcelHub graph, so it is checked with the case
+# study's data, and with the shapes of the views up to this module.
+data: part2-software-design/parcelhub/data
+shapes: part2-software-design/parcelhub/shapes/PH00_Vocabulary.shapes.ttl
+shapes: part2-software-design/parcelhub/shapes/PH01_Context.shapes.ttl
+shapes: part2-software-design/parcelhub/shapes/PH02_Requirements.shapes.ttl

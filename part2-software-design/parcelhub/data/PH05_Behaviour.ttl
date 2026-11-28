@@ -1,0 +1,326 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# The behaviour view of ParcelHub (module S6). Workflows say what a component
+# does step by step. State machines say how an object reacts to events over
+# time. The behaviour is the same as in the SysML v2 case study, as data.
+
+# ===========================================================================
+# Which component carries out which behaviour
+# ===========================================================================
+hub:lockerFirmware ph:performs hub:collectParcelFlow, hub:depositParcelFlow ;
+    ph:exhibits hub:lockerOperatingMode .
+
+hub:accessControl ph:performs hub:validateCode .
+
+# Each compartment has its own lifecycle, which the compartment manager keeps.
+hub:compartmentManager ph:exhibits hub:compartmentLifecycle .
+
+hub:bookingService ph:exhibits hub:parcelLifecycle .
+
+# ===========================================================================
+# Workflows
+# ===========================================================================
+
+# Collect a parcel. Every step runs on the locker, so collection works
+# offline, as SR-05 requires.
+hub:collectParcelFlow a ph:Workflow ;
+    rdfs:label "Collect a parcel at the locker"@en ;
+    ph:refines hub:collectParcel ;
+    ph:worksOffline true ;
+    ph:firstStep hub:collectValidate .
+
+hub:collectValidate a ph:Action ;
+    rdfs:label "Validate the code"@en ;
+    ph:performedBy hub:accessControl ;
+    ph:runs hub:validateCode ;
+    ph:next hub:collectCodeValid .
+
+hub:collectCodeValid a ph:Decision ;
+    rdfs:label "Is the code valid?"@en ;
+    ph:condition "The hash of the code is in the code cache, and the code has not expired."@en ;
+    ph:ifTrue hub:collectUnlock ;
+    ph:ifFalse hub:collectReject .
+
+hub:collectUnlock a ph:Action ;
+    rdfs:label "Unlock the compartment"@en ;
+    ph:performedBy hub:compartmentManager ;
+    ph:next hub:collectWaitForDoor .
+
+hub:collectWaitForDoor a ph:Action ;
+    rdfs:label "Wait for the door to close"@en ;
+    ph:performedBy hub:doorDriver ;
+    ph:next hub:collectReport .
+
+hub:collectReport a ph:Action ;
+    rdfs:label "Report the collection to the cloud"@en ;
+    dcterms:description "The cloud connector queues the event, and sends it when the link is up."@en ;
+    ph:performedBy hub:cloudConnector .
+
+hub:collectReject a ph:Action ;
+    rdfs:label "Show that the code is not recognised"@en ;
+    ph:performedBy hub:touchScreenUi .
+
+# Validate a code: the smaller workflow that the first step of collection runs.
+hub:validateCode a ph:Workflow ;
+    rdfs:label "Validate an entered code"@en ;
+    ph:worksOffline true ;
+    ph:firstStep hub:validateHash .
+
+hub:validateHash a ph:Action ;
+    rdfs:label "Hash the code"@en ;
+    ph:performedBy hub:accessControl ;
+    ph:next hub:validateLookUp .
+
+hub:validateLookUp a ph:Action ;
+    rdfs:label "Look up the hash"@en ;
+    ph:performedBy hub:codeCache ;
+    ph:next hub:validateExpiry .
+
+hub:validateExpiry a ph:Action ;
+    rdfs:label "Check the expiry"@en ;
+    ph:performedBy hub:accessControl .
+
+# Deposit a parcel. After the door closes, the locker reports the deposit and
+# updates the screen at the same time.
+hub:depositParcelFlow a ph:Workflow ;
+    rdfs:label "Deposit a parcel at the locker"@en ;
+    ph:refines hub:deliverParcel ;
+    ph:firstStep hub:depositAuthenticate .
+
+hub:depositAuthenticate a ph:Action ;
+    rdfs:label "Authenticate the courier"@en ;
+    ph:performedBy hub:accessControl ;
+    ph:next hub:depositUnlock .
+
+hub:depositUnlock a ph:Action ;
+    rdfs:label "Unlock the reserved compartment"@en ;
+    ph:performedBy hub:compartmentManager ;
+    ph:next hub:depositWaitForDoor .
+
+hub:depositWaitForDoor a ph:Action ;
+    rdfs:label "Wait for the door to close"@en ;
+    ph:performedBy hub:doorDriver ;
+    ph:next hub:depositFork .
+
+hub:depositFork a ph:Fork ;
+    rdfs:label "Report and confirm at the same time"@en ;
+    ph:next hub:depositReport, hub:depositConfirm .
+
+hub:depositReport a ph:Action ;
+    rdfs:label "Report the deposit to the cloud"@en ;
+    ph:performedBy hub:cloudConnector ;
+    ph:next hub:depositJoin .
+
+hub:depositConfirm a ph:Action ;
+    rdfs:label "Show that the parcel is stored"@en ;
+    ph:performedBy hub:touchScreenUi ;
+    ph:next hub:depositJoin .
+
+hub:depositJoin a ph:Join ;
+    rdfs:label "Both are done"@en .
+
+# ===========================================================================
+# Events
+# ===========================================================================
+hub:bookingConfirmed a ph:Event ;
+    rdfs:label "Booking confirmed"@en ;
+    ph:raisedBy hub:bookingService .
+
+hub:courierAuthenticated a ph:Event ;
+    rdfs:label "Courier authenticated"@en ;
+    ph:raisedBy hub:accessControl .
+
+hub:codeAccepted a ph:Event ;
+    rdfs:label "Code accepted"@en ;
+    ph:raisedBy hub:accessControl .
+
+hub:doorClosed a ph:Event ;
+    rdfs:label "Door closed"@en ;
+    ph:raisedBy hub:doorDriver ;
+    ph:canOccurIn hub:compartmentDepositing, hub:compartmentCollecting .
+
+hub:codeExpired a ph:Event ;
+    rdfs:label "Code expired"@en ;
+    ph:raisedBy hub:accessCodeService ;
+    ph:canOccurIn hub:compartmentOccupied .
+
+hub:returnCompleted a ph:Event ;
+    rdfs:label "Return completed"@en ;
+    ph:raisedBy hub:compartmentManager .
+
+hub:faultDetected a ph:Event ;
+    rdfs:label "Fault detected"@en ;
+    ph:raisedBy hub:doorDriver .
+
+hub:faultReported a ph:Event ;
+    rdfs:label "Fault reported"@en ;
+    ph:raisedBy hub:compartmentManager .
+
+hub:unlockCommand a ph:Event ;
+    rdfs:label "Unlock command"@en ;
+    ph:raisedBy hub:compartmentManager ;
+    ph:receivedBy hub:doorDriver .
+
+hub:maintenanceRequested a ph:Event ;
+    rdfs:label "Maintenance requested"@en ;
+    ph:raisedBy hub:operatorPortal .
+
+hub:maintenanceCompleted a ph:Event ;
+    rdfs:label "Maintenance completed"@en ;
+    ph:raisedBy hub:operatorPortal .
+
+hub:selfTestPassed a ph:Event ;
+    rdfs:label "Self-test passed"@en ;
+    ph:raisedBy hub:lockerFirmware .
+
+hub:connectionLost a ph:Event ;
+    rdfs:label "Connection lost"@en ;
+    ph:raisedBy hub:cloudConnector .
+
+hub:connectionRestored a ph:Event ;
+    rdfs:label "Connection restored"@en ;
+    ph:raisedBy hub:cloudConnector .
+
+hub:syncRequest a ph:Event ;
+    rdfs:label "Synchronisation request"@en ;
+    ph:raisedBy hub:cloudConnector ;
+    ph:receivedBy hub:lockerFleetService .
+
+# The locker fleet service relays the reports of each locker to the booking
+# service.
+hub:depositReported a ph:Event ;
+    rdfs:label "Deposit reported"@en ;
+    ph:raisedBy hub:lockerFleetService ;
+    ph:receivedBy hub:bookingService .
+
+hub:collectionReported a ph:Event ;
+    rdfs:label "Collection reported"@en ;
+    ph:raisedBy hub:lockerFleetService ;
+    ph:receivedBy hub:bookingService .
+
+hub:returnReported a ph:Event ;
+    rdfs:label "Return reported"@en ;
+    ph:raisedBy hub:lockerFleetService ;
+    ph:receivedBy hub:bookingService .
+
+# ===========================================================================
+# The lifecycle of one compartment
+# ===========================================================================
+hub:compartmentLifecycle a ph:StateMachine ;
+    rdfs:label "Compartment lifecycle"@en ;
+    ph:initialState hub:compartmentAvailable ;
+    ph:hasState hub:compartmentAvailable, hub:compartmentReserved, hub:compartmentDepositing,
+        hub:compartmentOccupied, hub:compartmentCollecting, hub:compartmentAwaitingReturn,
+        hub:compartmentOutOfService .
+
+hub:compartmentAvailable a ph:State ;
+    rdfs:label "Available"@en ;
+    ph:transition [ ph:trigger hub:bookingConfirmed ; ph:to hub:compartmentReserved ] ,
+        [ ph:trigger hub:faultDetected ; ph:to hub:compartmentOutOfService ] .
+
+# A reservation that no courier uses expires after 24 hours.
+hub:compartmentReserved a ph:State ;
+    rdfs:label "Reserved"@en ;
+    ph:transition [ ph:trigger hub:courierAuthenticated ; ph:emits hub:unlockCommand ; ph:to hub:compartmentDepositing ] ,
+        [ ph:after 24 ; ph:to hub:compartmentAvailable ] .
+
+hub:compartmentDepositing a ph:State ;
+    rdfs:label "Depositing"@en ;
+    ph:transition [ ph:trigger hub:doorClosed ; ph:to hub:compartmentOccupied ] .
+
+hub:compartmentOccupied a ph:State ;
+    rdfs:label "Occupied"@en ;
+    ph:transition [ ph:trigger hub:codeAccepted ; ph:emits hub:unlockCommand ; ph:to hub:compartmentCollecting ] ,
+        [ ph:trigger hub:codeExpired ; ph:to hub:compartmentAwaitingReturn ] .
+
+hub:compartmentCollecting a ph:State ;
+    rdfs:label "Collecting"@en ;
+    ph:transition [ ph:trigger hub:doorClosed ; ph:to hub:compartmentAvailable ] .
+
+hub:compartmentAwaitingReturn a ph:State ;
+    rdfs:label "Awaiting return"@en ;
+    ph:transition [ ph:trigger hub:returnCompleted ; ph:to hub:compartmentAvailable ] .
+
+hub:compartmentOutOfService a ph:State ;
+    rdfs:label "Out of service"@en ;
+    ph:emitsOnEntry hub:faultReported ;
+    ph:transition [ ph:trigger hub:maintenanceCompleted ; ph:to hub:compartmentAvailable ] .
+
+# ===========================================================================
+# The operating mode of a locker. Connectivity and service mode change
+# independently, so they are parallel regions of the running state.
+# ===========================================================================
+hub:lockerOperatingMode a ph:StateMachine ;
+    rdfs:label "Locker operating mode"@en ;
+    ph:initialState hub:lockerBooting ;
+    ph:hasState hub:lockerBooting, hub:lockerRunning .
+
+hub:lockerBooting a ph:State ;
+    rdfs:label "Booting"@en ;
+    ph:transition [ ph:trigger hub:selfTestPassed ; ph:to hub:lockerRunning ] .
+
+hub:lockerRunning a ph:State ;
+    rdfs:label "Running"@en ;
+    ph:region hub:lockerConnectivity, hub:lockerServiceMode .
+
+hub:lockerConnectivity a ph:StateMachine ;
+    rdfs:label "Connectivity"@en ;
+    ph:initialState hub:lockerOnline ;
+    ph:hasState hub:lockerOnline, hub:lockerOffline .
+
+hub:lockerOnline a ph:State ;
+    rdfs:label "Online"@en ;
+    ph:transition [ ph:trigger hub:connectionLost ; ph:to hub:lockerOffline ] .
+
+# When the link comes back, the locker asks the cloud for what it missed.
+hub:lockerOffline a ph:State ;
+    rdfs:label "Offline"@en ;
+    ph:activity "Checks codes against the local code cache, and buffers events for the cloud."@en ;
+    ph:emitsOnExit hub:syncRequest ;
+    ph:transition [ ph:trigger hub:connectionRestored ; ph:to hub:lockerOnline ] .
+
+hub:lockerServiceMode a ph:StateMachine ;
+    rdfs:label "Service mode"@en ;
+    ph:initialState hub:lockerNormal ;
+    ph:hasState hub:lockerNormal, hub:lockerMaintenance .
+
+hub:lockerNormal a ph:State ;
+    rdfs:label "Normal"@en ;
+    ph:transition [ ph:trigger hub:maintenanceRequested ; ph:to hub:lockerMaintenance ] .
+
+hub:lockerMaintenance a ph:State ;
+    rdfs:label "Maintenance"@en ;
+    ph:transition [ ph:trigger hub:maintenanceCompleted ; ph:to hub:lockerNormal ] .
+
+# ===========================================================================
+# The lifecycle of a parcel booking, which the booking service keeps
+# ===========================================================================
+hub:parcelLifecycle a ph:StateMachine ;
+    rdfs:label "Parcel lifecycle"@en ;
+    ph:initialState hub:parcelAnnounced ;
+    ph:hasState hub:parcelAnnounced, hub:parcelInLocker, hub:parcelExpired, hub:parcelCollected,
+        hub:parcelReturned ;
+    ph:finalState hub:parcelCollected, hub:parcelReturned .
+
+hub:parcelAnnounced a ph:State ;
+    rdfs:label "Announced"@en ;
+    ph:transition [ ph:trigger hub:depositReported ; ph:to hub:parcelInLocker ] .
+
+# The pickup code is valid for 72 hours, as SR-02 requires.
+hub:parcelInLocker a ph:State ;
+    rdfs:label "In the locker"@en ;
+    ph:transition [ ph:trigger hub:collectionReported ; ph:to hub:parcelCollected ] ,
+        [ ph:after 72 ; ph:to hub:parcelExpired ] .
+
+hub:parcelExpired a ph:State ;
+    rdfs:label "Expired"@en ;
+    ph:transition [ ph:trigger hub:returnReported ; ph:to hub:parcelReturned ] .
+
+hub:parcelCollected a ph:State ;
+    rdfs:label "Collected"@en .
+
+hub:parcelReturned a ph:State ;
+    rdfs:label "Returned"@en .

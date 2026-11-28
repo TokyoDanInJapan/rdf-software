@@ -1,0 +1,18 @@
+@prefix ex:   <https://course.example/f0#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Module F0 exercise. Run `python tools/check.py F0` to see what to fix.
+
+ex:greeter a ex:Service ;
+    rdfs:label "Greeter" ;
+    ex:greeting "Hello, RDF" ;
+    ex:replicas 1 ;
+    ex:ownedBy ex:platformTeam .
+
+ex:platformTeam a ex:Team ;
+    rdfs:label "Platform team" .
+
+# TODO 1: Make ex:platformTeam the owner of the translator.
+# TODO 2: Give the translator 2 replicas.
+ex:translator a ex:Service ;
+    rdfs:label "Translator" .

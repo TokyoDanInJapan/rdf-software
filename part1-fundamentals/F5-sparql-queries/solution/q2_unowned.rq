@@ -1,0 +1,9 @@
+PREFIX ex:   <https://shop.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Question 2: the services with no owner in this graph.
+SELECT ?service
+WHERE {
+    ?service a ex:Service .
+    FILTER NOT EXISTS { ?service ex:ownedBy ?owner }
+}

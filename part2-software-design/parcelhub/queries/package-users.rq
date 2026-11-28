@@ -1,0 +1,31 @@
+PREFIX ph:      <https://parcelhub.example/ns#>
+PREFIX rdfs:    <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX core:    <https://spdx.org/rdf/3.0.1/terms/Core/>
+PREFIX rel:     <https://spdx.org/rdf/3.0.1/terms/Core/RelationshipType/>
+PREFIX sw:      <https://spdx.org/rdf/3.0.1/terms/Software/>
+
+# Which components include a given package version, and which team owns each
+# one? Run it on the design and the SBOM. The SBOM gives each component of the
+# design its own IRI, so the two graphs join without a mapping. Change the
+# name and the version prefix in the first two lines of WHERE. SPDX types
+# its strings as xsd:string. RDF 1.1 says that "OpenSSL" and
+# "OpenSSL"^^xsd:string are the same, but rdflib 7.6 does not match one with
+# the other, so the query compares STR() of each.
+SELECT ?component ?team ?package ?version
+WHERE {
+    BIND ("OpenSSL" AS ?name)
+    BIND ("3.0." AS ?versionPrefix)
+    VALUES ?type { rel:dependsOn rel:contains }
+    ?p core:name ?n ;
+        sw:packageVersion ?v .
+    FILTER (STR(?n) = ?name && STRSTARTS(STR(?v), ?versionPrefix))
+    ?relationship core:from ?c ;
+        core:relationshipType ?type ;
+        core:to ?p .
+    ?c a ph:Component ;
+        rdfs:label ?component ;
+        ph:ownedBy/rdfs:label ?team .
+    BIND (?name AS ?package)
+    BIND (STR(?v) AS ?version)
+}
+ORDER BY ?component

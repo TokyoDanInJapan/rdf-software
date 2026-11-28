@@ -1,0 +1,31 @@
+@prefix ex:      <https://shop.example/ns#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix schema:  <https://schema.org/> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix unit:    <http://qudt.org/vocab/unit/> .
+
+# Module F3 example: data that uses the shop vocabulary and reuses terms from
+# Dublin Core, schema.org and QUDT.
+
+ex:checkout a ex:Service ;
+    rdfs:label "Checkout"@en ;
+    dcterms:description "Takes the basket, charges the customer and creates the order."@en ;
+    ex:ownedBy ex:paymentsTeam ;
+    ex:callsApiOf ex:payments ;
+    ex:replicas 3 ;
+    ex:memoryLimit [
+        a qudt:QuantityValue ;
+        qudt:numericValue 512 ;
+        qudt:hasUnit unit:MebiBYTE
+    ] ;
+    schema:codeRepository <https://git.shop.example/checkout> .
+
+ex:payments a ex:Service ;
+    rdfs:label "Payments"@en ;
+    ex:ownedBy ex:paymentsTeam .
+
+ex:paymentsTeam a ex:Team ;
+    rdfs:label "Payments team"@en .

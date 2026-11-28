@@ -1,0 +1,47 @@
+@prefix ph:   <https://parcelhub.example/ns#> .
+@prefix hub:  <https://parcelhub.example/id/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Module S6 exercise: jammed doors and cancelled bookings. This file adds to
+# the case study. Do not edit the case study files. Run
+# `python tools/check.py S6`. The case study's shapes apply too, including
+# the behaviour rules.
+
+# A door can jam while it is open. The door driver raises the event.
+hub:doorJammed a ph:Event ;
+    rdfs:label "Door jammed"@en ;
+    ph:raisedBy hub:doorDriver ;
+    ph:canOccurIn hub:compartmentDepositing, hub:compartmentCollecting .
+
+# TODO 1: A jammed door takes the compartment out of service. Add a
+#         transition on hub:doorJammed to each state in which the door is
+#         open.
+hub:compartmentDepositing ph:transition [ ph:trigger hub:doorJammed ; ph:to hub:compartmentOutOfService ] .
+hub:compartmentCollecting ph:transition [ ph:trigger hub:doorJammed ; ph:to hub:compartmentOutOfService ] .
+
+# TODO 2: A courier company can cancel a booking before the parcel is in the
+#         locker. Add the event hub:bookingCancelled. The booking service
+#         raises it and sends it directly to the locker fleet service, which
+#         relays it to the locker. It can occur in hub:parcelAnnounced and in
+#         hub:compartmentReserved.
+hub:bookingCancelled a ph:Event ;
+    rdfs:label "Booking cancelled"@en ;
+    ph:raisedBy hub:bookingService ;
+    ph:receivedBy hub:lockerFleetService ;
+    ph:canOccurIn hub:parcelAnnounced, hub:compartmentReserved .
+
+# TODO 3: Add the final state hub:parcelCancelled to the parcel lifecycle.
+#         A cancelled booking ends the parcel lifecycle, and it makes the
+#         reserved compartment available again.
+hub:parcelLifecycle ph:hasState hub:parcelCancelled ;
+    ph:finalState hub:parcelCancelled .
+
+hub:parcelCancelled a ph:State ;
+    rdfs:label "Cancelled"@en .
+
+hub:parcelAnnounced ph:transition [ ph:trigger hub:bookingCancelled ; ph:to hub:parcelCancelled ] .
+hub:compartmentReserved ph:transition [ ph:trigger hub:bookingCancelled ; ph:to hub:compartmentAvailable ] .
+
+# TODO 4: The check now reports that the architecture cannot carry the new
+#         event. Fix the architecture in this file.
+hub:bookingService ph:sendsEventsTo hub:lockerFleetService .

@@ -1,0 +1,29 @@
+@prefix ph:  <https://parcelhub.example/ns#> .
+@prefix hub: <https://parcelhub.example/id/> .
+@prefix api: <https://parcelhub.example/api/> .
+
+# The interface view of ParcelHub (module S5): which component provides each
+# external interface, which messages cross it, and where its full
+# specification is. The messages are classes in PH04_ApiVocabulary.ttl.
+
+hub:carrierApi ph:providedBy hub:apiGateway ;
+    ph:apiVersion "1" ;
+    ph:specification <https://api.parcelhub.example/carrier/v1/openapi.yaml> ;
+    ph:jsonLdContext <https://api.parcelhub.example/carrier/v1/context.jsonld> ;
+    ph:receives api:BookingRequest ;
+    ph:sends api:BookingResponse .
+
+hub:recipientApi ph:providedBy hub:apiGateway ;
+    ph:apiVersion "1" ;
+    ph:specification <https://api.parcelhub.example/recipient/v1/openapi.yaml> ;
+    ph:jsonLdContext <https://api.parcelhub.example/recipient/v1/context.jsonld> ;
+    ph:receives api:ParcelQuery ;
+    ph:sends api:ParcelInfo .
+
+hub:touchPanel ph:providedBy hub:touchScreenUi ;
+    ph:receives api:CodeEntered ;
+    ph:sends api:ScreenMessage .
+
+# ParcelHub calls the messaging provider's API, so it only sends here.
+hub:messaging ph:providedBy hub:notificationService ;
+    ph:sends api:Notification .

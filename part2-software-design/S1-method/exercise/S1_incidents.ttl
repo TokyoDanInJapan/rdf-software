@@ -1,0 +1,33 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix unit:    <http://qudt.org/vocab/unit/> .
+
+# Module S1 exercise: extend the ParcelHub vocabulary for incidents, then
+# record one incident. Follow the rules of the method. Terms go under ph:,
+# things under hub:, every term has an English label and comment, and a
+# quantity has its unit on the property.
+# Run `python tools/check.py S1` to see what is still missing.
+
+# TODO 1: Define the class ph:Incident: an unplanned interruption to a
+#         component, or a loss of its quality.
+
+# TODO 2: Define the property ph:affects, from an incident to the component
+#         that it affects.
+
+# TODO 3: Define a controlled list ph:Severities with three concepts:
+#         ph:sev1 ("critical"), ph:sev2 ("major") and ph:sev3 ("minor").
+#         Then define the property ph:severity, from an incident to a concept.
+
+# TODO 4: Define ph:openedAt (an xsd:dateTime) and ph:timeToRestore (the
+#         minutes from opening to recovery, an xsd:decimal with the unit
+#         unit:MIN).
+
+# TODO 5: Record incident INC-0042, a major incident in hub:accessCodeService.
+#         It opened at 2026-11-20T08:15:00Z and took 42.5 minutes to restore.
+#         Give it a label and the identifier "INC-0042".

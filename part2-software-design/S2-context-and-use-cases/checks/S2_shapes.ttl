@@ -1,0 +1,44 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ph:   <https://parcelhub.example/ns#> .
+@prefix hub:  <https://parcelhub.example/id/> .
+@prefix chk:  <https://parcelhub.example/checks/s2#> .
+
+# Checks for module S2. The case study's shapes also apply, through
+# include.txt, so every new thing needs a label, every use case a subject, an
+# actor and an objective, and every interface a system.
+
+chk:CancelBookingShape a sh:NodeShape ;
+    sh:targetNode hub:cancelBooking ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:UseCase ; sh:message "hub:cancelBooking is a ph:UseCase." ] ;
+    sh:property [ sh:path ph:actor ; sh:hasValue hub:carrierSystem ;
+        sh:message "The carrier system cancels the booking: ph:actor hub:carrierSystem." ] ;
+    sh:property [
+        sh:path ( ph:steps rdf:first ) ;
+        sh:minCount 1 ;
+        sh:message "Give the use case its steps as a list: ph:steps ( \"...\"@en ... )." ;
+    ] ;
+    sh:property [
+        sh:path ( ph:steps [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ;
+        sh:minCount 4 ;
+        sh:maxCount 4 ;
+        sh:message "The cancellation has four steps." ;
+    ] .
+
+chk:BuildingManagerShape a sh:NodeShape ;
+    sh:targetNode hub:buildingManager ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:PersonRole ; sh:message "hub:buildingManager is a ph:PersonRole." ] ;
+    sh:property [ sh:path ph:connectsThrough ; sh:hasValue hub:buildingPortal ;
+        sh:message "The building manager connects through hub:buildingPortal." ] .
+
+chk:ViewLockerStatusShape a sh:NodeShape ;
+    sh:targetNode hub:viewLockerStatus ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:UseCase ; sh:message "hub:viewLockerStatus is a ph:UseCase." ] ;
+    sh:property [ sh:path ph:actor ; sh:hasValue hub:buildingManager ;
+        sh:message "The building manager views the locker status: ph:actor hub:buildingManager." ] .
+
+chk:BuildingPortalShape a sh:NodeShape ;
+    sh:targetNode hub:buildingPortal ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:ExternalInterface ;
+        sh:message "hub:buildingPortal is a ph:ExternalInterface." ] ;
+    sh:property [ sh:path ph:protocol ; sh:hasValue ph:https ; sh:message "The building portal uses HTTPS: ph:https." ] .

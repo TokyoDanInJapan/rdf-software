@@ -1,0 +1,54 @@
+# The expected result of e3_migrate.ru. Regenerate with:
+#   python tools/query.py --graph part1-fundamentals/F6-sparql-construct-update/solution/e3_migrate.ru part1-fundamentals/F6-sparql-construct-update/examples/F6_shop.ttl
+
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ex: <https://shop.example/ns#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:checkout a ex:Service ;
+    ex:dependsOn ex:basket,
+        ex:payments ;
+    ex:ownedBy ex:paymentsTeam ;
+    ex:replicaCount 3 .
+
+ex:recommendations a ex:Service ;
+    ex:dependsOn ex:catalogue ;
+    ex:replicaCount 1 .
+
+ex:replicas a rdf:Property ;
+    rdfs:label "replicas"@en ;
+    dcterms:isReplacedBy ex:replicaCount ;
+    rdfs:comment "The number of copies of the service that run at the same time."@en ;
+    owl:deprecated true .
+
+ex:storefront a ex:Service ;
+    ex:dependsOn ex:basket,
+        ex:search ;
+    ex:ownedBy ex:webTeam ;
+    ex:replicaCount 4 .
+
+ex:payments a ex:Service ;
+    ex:ownedBy ex:paymentsTeam ;
+    ex:replicaCount 2 .
+
+ex:replicaCount a rdf:Property ;
+    rdfs:label "replica count"@en ;
+    rdfs:comment "The number of copies of the service that run at the same time."@en .
+
+ex:search a ex:Service ;
+    ex:ownedBy ex:discoveryTeam ;
+    ex:replicaCount 2 .
+
+ex:basket a ex:Service ;
+    ex:dependsOn ex:catalogue ;
+    ex:ownedBy ex:basketTeam ;
+    ex:replicaCount 3 .
+
+ex:catalogue a ex:Service ;
+    ex:ownedBy ex:discoveryTeam ;
+    ex:replicaCount 3 .
+
+

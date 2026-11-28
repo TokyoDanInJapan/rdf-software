@@ -1,0 +1,13 @@
+# The expected result of e2_team_dependencies.rq. Regenerate with:
+#   python tools/query.py part1-fundamentals/F6-sparql-construct-update/solution/e2_team_dependencies.rq part1-fundamentals/F6-sparql-construct-update/examples/F6_shop.ttl
+
+@prefix ex: <https://shop.example/ns#> .
+
+ex:paymentsTeam ex:teamDependsOn ex:basketTeam .
+
+ex:webTeam ex:teamDependsOn ex:basketTeam,
+        ex:discoveryTeam .
+
+ex:basketTeam ex:teamDependsOn ex:discoveryTeam .
+
+

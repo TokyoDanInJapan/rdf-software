@@ -1,0 +1,17 @@
+PREFIX ph:   <https://parcelhub.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Where each component runs, in one configuration. Run it with --each-graph.
+# A component on a variation point runs on the option that the configuration
+# selects. A component inside a larger one runs where the larger one runs.
+SELECT ?component ?platform
+WHERE {
+    ?c a ph:Component ;
+        rdfs:label ?component ;
+        ph:partOf*/ph:deployedOn ?placed .
+    FILTER NOT EXISTS { ?part ph:partOf ?c }
+    OPTIONAL { ?placed ph:option ?chosen . ?configuration ph:selects ?chosen }
+    BIND (COALESCE(?chosen, ?placed) AS ?p)
+    ?p rdfs:label ?platform .
+}
+ORDER BY ?platform ?component

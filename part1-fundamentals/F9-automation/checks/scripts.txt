@@ -1,0 +1,8 @@
+# Script runs for module F9. Each line is: script | arguments | expectations | why.
+# The arguments are paths relative to the module folder. tools/check.py runs
+# each script from the target folder and compares the results.
+team_report.py | examples/F9_shop.ttl | exit 0 ; stdout checks/team_report.expected.md | the team report from examples/F9_shop.ttl
+gate.py | checks/runs/good_shop.ttl | exit 0 | every service in checks/runs/good_shop.ttl has an owner
+gate.py | checks/runs/bad_one_owner_missing.ttl | exit 1 ; contains wishlist | the wishlist service has no owner
+gate.py | examples/F9_shop.ttl | exit 1 ; contains recommendations ; contains legacyBilling | two services have no owner
+gate.py | examples/F9_shop.ttl checks/runs/bad_one_owner_missing.ttl | exit 1 ; contains wishlist ; contains recommendations | read every file on the command line

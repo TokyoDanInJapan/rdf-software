@@ -1,0 +1,10 @@
+PREFIX ex:   <https://shop.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Every service with its owner. OPTIONAL keeps the services that have none.
+SELECT ?service ?owner
+WHERE {
+    ?service a ex:Service .
+    OPTIONAL { ?service ex:ownedBy ?owner }
+}
+ORDER BY ?service

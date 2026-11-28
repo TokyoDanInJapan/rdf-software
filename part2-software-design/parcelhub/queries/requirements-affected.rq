@@ -1,0 +1,17 @@
+PREFIX ph:      <https://parcelhub.example/ns#>
+PREFIX hub:     <https://parcelhub.example/id/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+# The requirements whose design value a component's values can change: the
+# component is a stage of a chain, the chain determines a property of the
+# system, and a requirement constrains that property.
+SELECT ?requirement ?chain ?property
+WHERE {
+    VALUES ?component { hub:bookingService }
+    ?c ph:stage ?component ;
+        ph:determines ?property .
+    ?r ph:constrains ?property ;
+        dcterms:identifier ?requirement .
+    BIND (?c AS ?chain)
+}
+ORDER BY ?requirement

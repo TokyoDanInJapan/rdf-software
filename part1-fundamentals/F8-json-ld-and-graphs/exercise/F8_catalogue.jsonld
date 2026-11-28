@@ -1,0 +1,28 @@
+{
+  "@context": {},
+  "id": "service-catalogue",
+  "type": "Catalogue",
+  "attributedTo": "platform-team",
+  "generatedBy": "catalogue-export",
+  "generatedAt": "2026-11-28T02:00:00Z",
+  "services": [
+    {
+      "id": "search",
+      "type": "Service",
+      "name": "Search",
+      "owner": "discovery-team",
+      "replicas": 2,
+      "dependsOn": ["search-index"],
+      "repository": "https://git.shop.example/search"
+    },
+    {
+      "id": "basket",
+      "type": "Service",
+      "name": "Basket",
+      "owner": "basket-team",
+      "replicas": 3,
+      "dependsOn": ["catalogue", "session-cache"],
+      "repository": "https://git.shop.example/basket"
+    }
+  ]
+}

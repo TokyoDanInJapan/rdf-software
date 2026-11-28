@@ -1,0 +1,37 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Module S2 solution: two use cases, an actor and an interface added to the
+# ParcelHub context.
+
+hub:cancelBooking a ph:UseCase ;
+    rdfs:label "Cancel a booking"@en ;
+    ph:subject hub:parcelHub ;
+    ph:actor hub:carrierSystem ;
+    ph:objective "The compartment is free again, and the carrier knows that the booking is cancelled."@en ;
+    ph:steps (
+        "Find the booking"@en
+        "Check that the parcel is not in the locker yet"@en
+        "Release the compartment"@en
+        "Confirm the cancellation to the carrier"@en
+    ) .
+
+hub:buildingManager a ph:PersonRole ;
+    rdfs:label "Building manager"@en ;
+    dcterms:description "A person who manages a building with ParcelHub lockers in it."@en ;
+    ph:connectsThrough hub:buildingPortal .
+
+hub:viewLockerStatus a ph:UseCase ;
+    rdfs:label "View locker status"@en ;
+    ph:subject hub:parcelHub ;
+    ph:actor hub:buildingManager ;
+    ph:objective "The building manager knows which lockers in the building are working and how full they are."@en .
+
+hub:buildingPortal a ph:ExternalInterface ;
+    rdfs:label "Building portal"@en ;
+    dcterms:description "A web page that shows building managers the lockers in their building."@en ;
+    ph:protocol ph:https .
+
+hub:parcelHub ph:hasInterface hub:buildingPortal .

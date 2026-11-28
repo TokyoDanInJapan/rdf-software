@@ -1,0 +1,29 @@
+PREFIX ph:      <https://parcelhub.example/ns#>
+PREFIX rdfs:    <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+# The trace chain, from each stakeholder need to its system requirements,
+# their software requirements, the design elements that claim to satisfy
+# them, and the test cases that verify them. Each row is one requirement.
+SELECT ?need ?requirement ?parent ?satisfiedBy
+       (GROUP_CONCAT(DISTINCT COALESCE(?test, ""); SEPARATOR=", ") AS ?testCases)
+WHERE {
+    {
+        ?r a ph:SystemRequirement ;
+            ph:derivedFrom/dcterms:identifier ?need .
+    }
+    UNION
+    {
+        ?r a ph:SoftwareRequirement ;
+            ph:decomposes ?sr .
+        ?sr dcterms:identifier ?parentId ;
+            ph:derivedFrom/dcterms:identifier ?need .
+    }
+    ?r dcterms:identifier ?requirement .
+    OPTIONAL { ?element ph:satisfies ?r ; rdfs:label ?claimant }
+    OPTIONAL { ?t ph:verifies ?r ; dcterms:identifier ?test }
+    BIND (COALESCE(?parentId, "") AS ?parent)
+    BIND (COALESCE(?claimant, "") AS ?satisfiedBy)
+}
+GROUP BY ?need ?requirement ?parent ?satisfiedBy
+ORDER BY ?need ?requirement

@@ -1,0 +1,54 @@
+name: Course check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # --changed compares the branch with main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install the tools
+        run: pip install -r requirements.txt
+
+      # In the course repository: every file parses, every solution passes its
+      # checks and every exercise fails them.
+      - name: Check the course
+        if: github.repository == 'TokyoDanInJapan/rdf-software'
+        run: python tools/check.py --course
+
+      - name: Test the course tools
+        if: github.repository == 'TokyoDanInJapan/rdf-software'
+        run: python tools/selftest.py
+
+      # In a learner's fork: check the exercises that this branch changes.
+      - name: Check your exercises
+        if: github.repository != 'TokyoDanInJapan/rdf-software'
+        run: python tools/check.py --changed origin/main
+
+      # In both: check every claim of the ParcelHub design against its limit
+      # (module S8), and keep the report, even when a claim fails.
+      - name: Verify the ParcelHub design
+        run: >-
+          python part2-software-design/parcelhub/scripts/verify_design.py
+          --report verification-report.md
+          part2-software-design/parcelhub/data/*.ttl
+
+      - name: Keep the verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-report
+          path: verification-report.md

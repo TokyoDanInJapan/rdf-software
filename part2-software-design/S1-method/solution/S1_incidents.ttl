@@ -1,0 +1,61 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix unit:    <http://qudt.org/vocab/unit/> .
+
+# Module S1 solution: the incident vocabulary and one incident.
+
+# ---------------------------------------------------------------------------
+# Terms
+# ---------------------------------------------------------------------------
+ph:Incident a rdfs:Class ;
+    rdfs:label "incident"@en ;
+    rdfs:comment "An unplanned interruption to a component, or a loss of its quality."@en .
+
+ph:affects a rdf:Property ;
+    rdfs:label "affects"@en ;
+    rdfs:comment "The component that the incident interrupts or degrades."@en ;
+    rdfs:domain ph:Incident ;
+    rdfs:range ph:Component .
+
+ph:Severities a skos:ConceptScheme ;
+    skos:prefLabel "incident severities"@en .
+
+ph:sev1 a skos:Concept ; skos:inScheme ph:Severities ; skos:prefLabel "critical"@en .
+ph:sev2 a skos:Concept ; skos:inScheme ph:Severities ; skos:prefLabel "major"@en .
+ph:sev3 a skos:Concept ; skos:inScheme ph:Severities ; skos:prefLabel "minor"@en .
+
+ph:severity a rdf:Property ;
+    rdfs:label "severity"@en ;
+    rdfs:comment "How serious the incident is, from the ph:Severities scheme."@en ;
+    rdfs:domain ph:Incident ;
+    rdfs:range skos:Concept .
+
+ph:openedAt a rdf:Property ;
+    rdfs:label "opened at"@en ;
+    rdfs:comment "The date and time at which the incident was opened."@en ;
+    rdfs:domain ph:Incident ;
+    rdfs:range xsd:dateTime .
+
+ph:timeToRestore a rdf:Property ;
+    rdfs:label "time to restore"@en ;
+    rdfs:comment "The time from opening the incident to the recovery of the component, in minutes."@en ;
+    rdfs:domain ph:Incident ;
+    rdfs:range xsd:decimal ;
+    qudt:hasUnit unit:MIN .
+
+# ---------------------------------------------------------------------------
+# Data
+# ---------------------------------------------------------------------------
+hub:INC-0042 a ph:Incident ;
+    rdfs:label "Access codes rejected after a certificate expired"@en ;
+    dcterms:identifier "INC-0042" ;
+    ph:affects hub:accessCodeService ;
+    ph:severity ph:sev2 ;
+    ph:openedAt "2026-11-20T08:15:00Z"^^xsd:dateTime ;
+    ph:timeToRestore 42.5 .

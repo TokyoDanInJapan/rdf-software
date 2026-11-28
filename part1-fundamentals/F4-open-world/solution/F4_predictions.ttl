@@ -1,0 +1,25 @@
+@prefix ex:   <https://shop.example/ns#> .
+
+# Module F4 solution: the nine triples that the reasoner infers.
+
+# From rdfs:subPropertyOf: calling an API is a kind of dependency.
+ex:basket ex:dependsOn ex:catalogue .
+
+# From rdfs:domain and rdfs:range of ex:callsApiOf: both ends are services.
+ex:basket a ex:Service .
+ex:catalogue a ex:Service .
+
+# From rdfs:subClassOf: every service is a component. The domain and range of
+# ex:dependsOn also make ex:productDatabase a component.
+ex:basket a ex:Component .
+ex:catalogue a ex:Component .
+ex:productDatabase a ex:Component .
+
+# From rdfs:range of ex:ownedBy: the owner is a team.
+ex:discoveryTeam a ex:Team .
+
+# From owl:TransitiveProperty: the basket also depends on the product database.
+ex:basket ex:dependsOn ex:productDatabase .
+
+# From owl:inverseOf: the team owns the catalogue.
+ex:discoveryTeam ex:owns ex:catalogue .

@@ -1,0 +1,11 @@
+PREFIX ex:   <https://shop.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Every data store, including caches. The path a/rdfs:subClassOf* follows the
+# class hierarchy, so it finds ex:sessionCache, which is an ex:Cache.
+SELECT ?store ?class
+WHERE {
+    ?store a ?class .
+    ?class rdfs:subClassOf* ex:DataStore .
+}
+ORDER BY ?store

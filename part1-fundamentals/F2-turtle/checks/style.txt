@@ -1,0 +1,11 @@
+# Style rules for module F2. Each line is: rule | text | message.
+# tools/check.py applies them to the Turtle files of the target folder.
+forbid | <https://shop.example/ns# | Add a prefix for https://shop.example/ns# and write ex:name, not the full IRI.
+forbid | <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> | Write a for rdf:type.
+forbid | rdf:type | Write a for rdf:type.
+forbid | <http://www.w3.org/2000/01/rdf-schema# | Add the rdfs: prefix and write rdfs:label.
+forbid | <http://www.w3.org/2001/XMLSchema# | Write numbers and booleans as plain 2, 0.5 and true, and add the xsd: prefix for other datatypes.
+forbid | <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> | Write the list of locales as a collection: ( "en" "de" "ja" ).
+forbid | rdf:first | Write the list of locales as a collection: ( "en" "de" "ja" ).
+forbid | _: | Write the endpoint and the list without _: labels. Use [ ... ] and ( ... ).
+one-statement-per-subject | | Continue the statement with ; and , instead.

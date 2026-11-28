@@ -1,0 +1,22 @@
+PREFIX ph:   <https://parcelhub.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# The memory that the software on each platform needs, against the budget of
+# the platform, in one configuration. Run it with --each-graph.
+SELECT ?platform ?used ?budget
+WHERE {
+    {
+        SELECT ?p (SUM(?memory) AS ?used)
+        WHERE {
+            ?top ph:deployedOn ?placed .
+            OPTIONAL { ?placed ph:option ?chosen . ?configuration ph:selects ?chosen }
+            BIND (COALESCE(?chosen, ?placed) AS ?p)
+            ?part ph:partOf* ?top ;
+                ph:memoryFootprint ?memory .
+        }
+        GROUP BY ?p
+    }
+    ?p rdfs:label ?platform ;
+        ph:memoryBudget ?budget .
+}
+ORDER BY ?platform

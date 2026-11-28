@@ -1,0 +1,13 @@
+@prefix ex:     <https://shop.example/ns#> .
+@prefix id:     <https://shop.example/id/> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix schema: <https://schema.org/> .
+
+# Module F8 example: the same graph as examples/F8_service.jsonld, in Turtle.
+
+id:checkout a ex:Service ;
+    rdfs:label "Checkout"@en ;
+    ex:ownedBy id:payments-team ;
+    ex:replicas 3 ;
+    ex:dependsOn id:basket, id:payments ;
+    schema:codeRepository <https://git.shop.example/checkout> .

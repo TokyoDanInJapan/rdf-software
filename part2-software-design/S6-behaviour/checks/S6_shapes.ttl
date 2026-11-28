@@ -1,0 +1,86 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ph:   <https://parcelhub.example/ns#> .
+@prefix hub:  <https://parcelhub.example/id/> .
+@prefix chk:  <https://parcelhub.example/checks/s6#> .
+
+# Checks for module S6. The case study's shapes also apply, through
+# include.txt. They report the states that do not handle an event that can
+# occur in them, states that nothing reaches or nothing leaves, and events
+# that the architecture cannot carry.
+
+chk: sh:declare [ sh:prefix "ph" ; sh:namespace "https://parcelhub.example/ns#"^^xsd:anyURI ] ,
+    [ sh:prefix "hub" ; sh:namespace "https://parcelhub.example/id/"^^xsd:anyURI ] .
+
+# TODO 1: a jammed door leads out of service.
+chk:DoorJammedShape a sh:NodeShape ;
+    sh:targetNode hub:compartmentDepositing, hub:compartmentCollecting ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A jammed door takes the compartment out of service: ph:to hub:compartmentOutOfService." ;
+        sh:prefixes chk: ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                $this ph:transition [ ph:trigger hub:doorJammed ; ph:to ?target ] .
+                FILTER (?target != hub:compartmentOutOfService)
+            }
+        """ ;
+    ] .
+
+# TODO 2: the cancellation event.
+chk:BookingCancelledShape a sh:NodeShape ;
+    sh:targetNode hub:bookingCancelled ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:Event ; sh:message "hub:bookingCancelled is a ph:Event." ] ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "hub:bookingCancelled needs an rdfs:label." ] ;
+    sh:property [ sh:path ph:raisedBy ; sh:hasValue hub:bookingService ;
+        sh:message "The booking service raises the cancellation." ] ;
+    sh:property [ sh:path ph:receivedBy ; sh:hasValue hub:lockerFleetService ;
+        sh:message "The booking service sends the cancellation to hub:lockerFleetService." ] ;
+    sh:property [ sh:path ph:canOccurIn ; sh:hasValue hub:parcelAnnounced ;
+        sh:message "A cancellation can occur while the parcel is announced: ph:canOccurIn hub:parcelAnnounced." ] ;
+    sh:property [ sh:path ph:canOccurIn ; sh:hasValue hub:compartmentReserved ;
+        sh:message "A cancellation can occur while the compartment is reserved: ph:canOccurIn hub:compartmentReserved." ] .
+
+# TODO 3: the cancelled state, and where the cancellation leads.
+chk:ParcelCancelledShape a sh:NodeShape ;
+    sh:targetNode hub:parcelCancelled ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:State ; sh:message "hub:parcelCancelled is a ph:State." ] ;
+    sh:property [ sh:path [ sh:inversePath ph:hasState ] ; sh:hasValue hub:parcelLifecycle ;
+        sh:message "hub:parcelCancelled is a state of hub:parcelLifecycle." ] ;
+    sh:property [ sh:path [ sh:inversePath ph:finalState ] ; sh:hasValue hub:parcelLifecycle ;
+        sh:message "A cancellation ends the parcel lifecycle, so hub:parcelCancelled is a final state." ] .
+
+# SHACL does not allow VALUES in a SPARQL constraint, so each state has its
+# own shape.
+chk:AnnouncedCancellationShape a sh:NodeShape ;
+    sh:targetNode hub:parcelAnnounced ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A cancellation of an announced parcel leads to hub:parcelCancelled." ;
+        sh:prefixes chk: ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                $this ph:transition [ ph:trigger hub:bookingCancelled ; ph:to ?target ] .
+                FILTER (?target != hub:parcelCancelled)
+            }
+        """ ;
+    ] .
+
+chk:ReservedCancellationShape a sh:NodeShape ;
+    sh:targetNode hub:compartmentReserved ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A cancellation makes the reserved compartment available again: ph:to hub:compartmentAvailable." ;
+        sh:prefixes chk: ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                $this ph:transition [ ph:trigger hub:bookingCancelled ; ph:to ?target ] .
+                FILTER (?target != hub:compartmentAvailable)
+            }
+        """ ;
+    ] .

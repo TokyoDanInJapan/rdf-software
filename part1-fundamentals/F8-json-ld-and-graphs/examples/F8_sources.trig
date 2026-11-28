@@ -1,0 +1,39 @@
+@prefix ex:   <https://shop.example/ns#> .
+@prefix id:   <https://shop.example/id/> .
+@prefix src:  <https://shop.example/sources/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Module F8 example: facts about the checkout service from two sources, one
+# named graph for each source. The default graph, outside the braces, says
+# where each named graph came from.
+
+src:catalogue {
+    id:checkout a ex:Service ;
+        ex:ownedBy id:payments-team ;
+        ex:dependsOn id:basket, id:payments .
+}
+
+src:deployments {
+    id:checkout ex:replicas 3 ;
+        ex:runsIn id:eu-west .
+}
+
+# ---------------------------------------------------------------------------
+# Provenance of the two named graphs, with PROV-O
+# ---------------------------------------------------------------------------
+src:catalogue a prov:Entity ;
+    prov:wasAttributedTo id:platform-team ;
+    prov:wasGeneratedBy id:catalogue-export ;
+    prov:generatedAtTime "2026-11-28T02:00:00Z"^^xsd:dateTime .
+
+src:deployments a prov:Entity ;
+    prov:wasAttributedTo id:deploy-bot ;
+    prov:wasDerivedFrom <https://k8s.shop.example/clusters/eu-west> ;
+    prov:generatedAtTime "2026-11-28T06:30:00Z"^^xsd:dateTime .
+
+id:catalogue-export a prov:Activity ;
+    prov:wasAssociatedWith id:platform-team .
+
+id:platform-team a prov:Agent, ex:Team .
+id:deploy-bot a prov:Agent, prov:SoftwareAgent .

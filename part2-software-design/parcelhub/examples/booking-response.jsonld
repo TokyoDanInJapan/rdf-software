@@ -1,0 +1,8 @@
+{
+  "@context": "../api/carrier-v1.context.jsonld",
+  "type": "BookingResponse",
+  "bookingId": "B-48213",
+  "accepted": true,
+  "lockerId": "L-SHIBUYA-04",
+  "compartmentNumber": 7
+}

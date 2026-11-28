@@ -1,0 +1,36 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix ph:   <https://parcelhub.example/ns#> .
+@prefix hub:  <https://parcelhub.example/id/> .
+@prefix chk:  <https://parcelhub.example/checks/s3#> .
+
+# Checks for module S3. The case study's shapes also apply, through
+# include.txt: identifiers, statements, derivation in both directions, and
+# one limit for each measurable requirement.
+
+chk:NeedShape a sh:NodeShape ;
+    sh:targetNode hub:SN-05 ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:StakeholderNeed ; sh:message "hub:SN-05 is a ph:StakeholderNeed." ] ;
+    sh:property [ sh:path ph:stakeholder ; sh:hasValue hub:carrierSystem ;
+        sh:message "The carrier system has this need: ph:stakeholder hub:carrierSystem." ] .
+
+chk:PropertyShape a sh:NodeShape ;
+    sh:targetNode ph:bookingResponseTime ;
+    sh:property [ sh:path rdf:type ; sh:hasValue rdf:Property ; sh:message "Define ph:bookingResponseTime as a property." ] ;
+    sh:property [ sh:path rdfs:domain ; sh:hasValue ph:System ;
+        sh:message "ph:bookingResponseTime is a property of the system as a black box: rdfs:domain ph:System." ] ;
+    sh:property [ sh:path qudt:hasUnit ; sh:hasValue unit:SEC ;
+        sh:message "The case study measures short durations, such as latencies, in seconds: qudt:hasUnit unit:SEC." ] .
+
+chk:RequirementShape a sh:NodeShape ;
+    sh:targetNode hub:SR-08 ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:SystemRequirement ; sh:message "hub:SR-08 is a ph:SystemRequirement." ] ;
+    sh:property [ sh:path ph:derivedFrom ; sh:hasValue hub:SN-05 ; sh:message "SR-08 is derived from SN-05." ] ;
+    sh:property [ sh:path ph:constrains ; sh:hasValue ph:bookingResponseTime ;
+        sh:message "SR-08 constrains ph:bookingResponseTime." ] ;
+    sh:property [ sh:path ph:maximum ; sh:hasValue 0.5 ;
+        sh:message "The limit is 500 ms, written in the unit of the property: ph:maximum 0.5." ] .

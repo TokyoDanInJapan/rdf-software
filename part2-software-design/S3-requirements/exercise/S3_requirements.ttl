@@ -1,0 +1,25 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix unit:    <http://qudt.org/vocab/unit/> .
+
+# Module S3 exercise: add a need, a measurable property and a requirement to
+# ParcelHub. This file adds to the case study. Do not edit the case study files.
+# Run `python tools/check.py S3`. The case study's shapes apply too.
+
+# TODO 1: Carriers need a fast booking API. Add the stakeholder need hub:SN-05,
+#         "Fast booking", with the carrier system as its stakeholder.
+
+# TODO 2: Add the measurable property ph:bookingResponseTime of the system: the
+#         time that the Carrier API takes to answer a booking request. In a real
+#         change it would go in PH00_Vocabulary.ttl. Here, define it in this
+#         file. Use the unit that the case study uses for short durations, such
+#         as latencies.
+
+# TODO 3: Add the system requirement hub:SR-08, "Booking response time": the
+#         Carrier API shall answer a booking request within 500 milliseconds.
+#         Derive it from SN-05, and make it constrain ph:bookingResponseTime.

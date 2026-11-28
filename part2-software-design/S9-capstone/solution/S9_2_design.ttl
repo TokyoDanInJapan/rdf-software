@@ -1,0 +1,145 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix api:     <https://parcelhub.example/api/> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix unit:    <http://qudt.org/vocab/unit/> .
+
+# Capstone reference design, steps 3 to 5: the components, the interface to
+# the grocery chain, and the behaviour of a chilled parcel.
+#
+# The main decision: the locker decides that a parcel is unsafe. The 15-minute
+# rule then works offline, as SR-05 asks of everything on the locker, and the
+# locker reports only the decision, not every reading.
+
+# ===========================================================================
+# New terms
+# ===========================================================================
+ph:samplingInterval a rdf:Property ;
+    rdfs:label "sampling interval"@en ;
+    rdfs:comment "The time between two readings of a sensor, in seconds."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range xsd:decimal ;
+    qudt:hasUnit unit:SEC .
+
+api:UnsafeParcelAlert a rdfs:Class ;
+    rdfs:subClassOf api:Message ;
+    rdfs:label "unsafe parcel alert"@en ;
+    rdfs:comment "ParcelHub tells the grocery chain that a chilled parcel has been out of range for too long."@en .
+
+api:minutesOutOfRange a rdf:Property ;
+    rdfs:label "minutes out of range"@en ;
+    rdfs:comment "How long the parcel was outside 2 °C to 8 °C, in whole minutes."@en ;
+    rdfs:domain api:Message ;
+    rdfs:range xsd:integer .
+
+# ===========================================================================
+# Architecture. One firmware image runs on every locker. Without a cooling
+# unit, the temperature monitor finds no sensor and stays idle.
+# ===========================================================================
+hub:temperatureMonitor a ph:Component ;
+    rdfs:label "Temperature monitor"@en ;
+    dcterms:description "Reads the sensor of each chilled compartment, applies the 15-minute rule, and blocks the code of an unsafe parcel."@en ;
+    ph:componentKind ph:firmware ;
+    ph:technology "Rust" ;
+    ph:ownedBy hub:edgeTeam ;
+    ph:layer ph:edge ;
+    ph:partOf hub:lockerFirmware ;
+    ph:calls hub:codeCache ;
+    ph:sendsEventsTo hub:cloudConnector ;
+    ph:samplingInterval 30 ;
+    ph:processingTime 0.05 ;
+    ph:memoryFootprint 12 .
+
+hub:coldChainService a ph:Component ;
+    rdfs:label "Cold chain service"@en ;
+    dcterms:description "Tells the grocery chain about unsafe parcels, through its webhook."@en ;
+    ph:componentKind ph:service ;
+    ph:technology "Kotlin" ;
+    ph:ownedBy hub:parcelsTeam ;
+    ph:layer ph:cloud ;
+    ph:partOf hub:cloudBackend ;
+    ph:processingTime 0.1 ;
+    ph:dispatchDelay 2 ;
+    ph:deployedOn hub:cloudHosting .
+
+hub:lockerFleetService ph:sendsEventsTo hub:coldChainService .
+
+# The temperature monitor, the fleet service, then the cold chain service and
+# the webhook: 0.05 + 0.1 + 0.1 + 2 = 2.25 s, against 300 s in SR-11.
+hub:unsafeAlertChain a ph:Chain ;
+    rdfs:label "Unsafe parcel alert path"@en ;
+    ph:determines ph:unsafeAlertDelay ;
+    ph:aggregation ph:sum ;
+    ph:stage hub:temperatureMonitor, hub:lockerFleetService, hub:coldChainService .
+
+# ===========================================================================
+# Interface
+# ===========================================================================
+hub:groceryAlerts ph:providedBy hub:coldChainService ;
+    ph:apiVersion "1" ;
+    ph:specification <https://api.parcelhub.example/grocery/v1/openapi.yaml> ;
+    ph:jsonLdContext <https://api.parcelhub.example/grocery/v1/context.jsonld> ;
+    ph:sends api:UnsafeParcelAlert .
+
+# ===========================================================================
+# Behaviour: the lifecycle of a chilled parcel, kept by the temperature
+# monitor. 15 minutes is 0.25 hours, the unit of ph:after.
+# ===========================================================================
+hub:temperatureMonitor ph:exhibits hub:chilledParcelLifecycle .
+
+hub:chilledParcelLifecycle a ph:StateMachine ;
+    rdfs:label "Chilled parcel lifecycle"@en ;
+    ph:initialState hub:chilledInRange ;
+    ph:hasState hub:chilledInRange, hub:chilledOutOfRange, hub:chilledUnsafe, hub:chilledCollected,
+        hub:chilledReturned ;
+    ph:finalState hub:chilledCollected, hub:chilledReturned .
+
+hub:chilledInRange a ph:State ;
+    rdfs:label "In range"@en ;
+    ph:transition [ ph:trigger hub:temperatureOutOfRange ; ph:to hub:chilledOutOfRange ] ,
+        [ ph:trigger hub:codeAccepted ; ph:to hub:chilledCollected ] .
+
+# A recipient may still collect the parcel in the first 15 minutes.
+hub:chilledOutOfRange a ph:State ;
+    rdfs:label "Out of range"@en ;
+    ph:transition [ ph:trigger hub:temperatureBackInRange ; ph:to hub:chilledInRange ] ,
+        [ ph:trigger hub:codeAccepted ; ph:to hub:chilledCollected ] ,
+        [ ph:after 0.25 ; ph:emits hub:parcelUnsafe ; ph:to hub:chilledUnsafe ] .
+
+# The code is blocked, so the courier takes the parcel back.
+hub:chilledUnsafe a ph:State ;
+    rdfs:label "Unsafe"@en ;
+    ph:transition [ ph:trigger hub:returnCompleted ; ph:to hub:chilledReturned ] .
+
+hub:chilledCollected a ph:State ;
+    rdfs:label "Collected"@en .
+
+hub:chilledReturned a ph:State ;
+    rdfs:label "Returned"@en .
+
+hub:temperatureOutOfRange a ph:Event ;
+    rdfs:label "Temperature out of range"@en ;
+    ph:raisedBy hub:temperatureMonitor ;
+    ph:canOccurIn hub:chilledInRange .
+
+hub:temperatureBackInRange a ph:Event ;
+    rdfs:label "Temperature back in range"@en ;
+    ph:raisedBy hub:temperatureMonitor ;
+    ph:canOccurIn hub:chilledOutOfRange .
+
+# Blocking the code in the cache refuses it at the next attempt, offline
+# too. The collection workflow needs no change: its decision already refuses
+# a code that is not in the cache.
+hub:parcelUnsafe a ph:Event ;
+    rdfs:label "Parcel unsafe"@en ;
+    ph:raisedBy hub:temperatureMonitor ;
+    ph:receivedBy hub:codeCache .
+
+hub:unsafeParcelReported a ph:Event ;
+    rdfs:label "Unsafe parcel reported"@en ;
+    ph:raisedBy hub:lockerFleetService ;
+    ph:receivedBy hub:coldChainService .

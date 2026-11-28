@@ -1,0 +1,28 @@
+PREFIX ph:      <https://parcelhub.example/ns#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov:    <http://www.w3.org/ns/prov#>
+
+# The latest run of every test case, with its verdict. A test case that has
+# never run shows no verdict.
+SELECT ?test ?requirements ?ended ?verdict ?measured
+WHERE {
+    {
+        SELECT ?t (GROUP_CONCAT(DISTINCT ?id; SEPARATOR=", ") AS ?requirements)
+        WHERE { ?t a ph:TestCase ; ph:verifies/dcterms:identifier ?id }
+        GROUP BY ?t
+    }
+    ?t dcterms:identifier ?test .
+    OPTIONAL {
+        ?run prov:used ?t ;
+            prov:endedAtTime ?ended ;
+            ph:verdict/skos:prefLabel ?verdict .
+        OPTIONAL { ?run ph:measuredValue ?measured }
+        FILTER NOT EXISTS {
+            ?later prov:used ?t ;
+                prov:endedAtTime ?laterEnd .
+            FILTER (?laterEnd > ?ended)
+        }
+    }
+}
+ORDER BY ?test

@@ -1,0 +1,27 @@
+@prefix ex:   <https://shop.example/ns#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Module F1 solution.
+
+ex:discoveryTeam rdf:type ex:Team .
+ex:discoveryTeam rdfs:label "Discovery team"@en .
+
+ex:basketTeam rdf:type ex:Team .
+ex:basketTeam rdfs:label "Basket team"@en .
+
+ex:search rdf:type ex:Service .
+ex:search rdfs:label "Search"@en .
+ex:search ex:ownedBy ex:discoveryTeam .
+ex:search ex:repository <https://git.shop.example/search> .
+
+ex:catalogue rdf:type ex:Service .
+ex:catalogue rdfs:label "Catalogue"@en .
+ex:catalogue ex:ownedBy ex:discoveryTeam .
+ex:catalogue ex:repository <https://git.shop.example/catalogue> .
+
+ex:basket rdf:type ex:Service .
+ex:basket rdfs:label "Basket"@en .
+ex:basket ex:ownedBy ex:basketTeam .
+ex:basket ex:repository <https://git.shop.example/basket> .
+ex:basket ex:dependsOn ex:catalogue .

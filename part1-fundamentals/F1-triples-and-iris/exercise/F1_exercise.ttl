@@ -1,0 +1,27 @@
+@prefix ex:   <https://shop.example/ns#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Module F1 exercise. Write one triple per statement, as in the example.
+# Run `python tools/check.py F1` to see what is still missing.
+
+# The two teams already exist.
+ex:discoveryTeam rdf:type ex:Team .
+ex:discoveryTeam rdfs:label "Discovery team"@en .
+
+ex:basketTeam rdf:type ex:Team .
+ex:basketTeam rdfs:label "Basket team"@en .
+
+# TODO 1: Describe the search service, ex:search.
+#         It is an ex:Service with the English label "Search".
+#         The discovery team owns it.
+#         Its repository is https://git.shop.example/search
+
+# TODO 2: Describe the catalogue service, ex:catalogue, in the same way.
+#         Label "Catalogue", owned by the discovery team,
+#         repository https://git.shop.example/catalogue
+
+# TODO 3: Describe the basket service, ex:basket.
+#         Label "Basket", owned by the basket team,
+#         repository https://git.shop.example/basket
+#         The basket depends on the catalogue (ex:dependsOn).

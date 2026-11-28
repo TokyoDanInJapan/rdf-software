@@ -1,0 +1,20 @@
+PREFIX ph:      <https://parcelhub.example/ns#>
+PREFIX rdfs:    <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX core:    <https://spdx.org/rdf/3.0.1/terms/Core/>
+PREFIX rel:     <https://spdx.org/rdf/3.0.1/terms/Core/RelationshipType/>
+PREFIX sw:      <https://spdx.org/rdf/3.0.1/terms/Software/>
+PREFIX lic:     <https://spdx.org/rdf/3.0.1/terms/SimpleLicensing/>
+
+# Every licence that ships in the locker firmware, with its packages. SPDX
+# links a package to its licence with a relationship, as it links a component
+# to a package.
+SELECT (STR(?expression) AS ?licence) (COUNT(DISTINCT ?p) AS ?packages)
+       (GROUP_CONCAT(DISTINCT ?name; SEPARATOR=", ") AS ?names)
+WHERE {
+    ?r core:from ?p ;
+        core:relationshipType rel:hasDeclaredLicense ;
+        core:to/lic:licenseExpression ?expression .
+    ?p core:name ?name .
+}
+GROUP BY ?expression
+ORDER BY ?licence

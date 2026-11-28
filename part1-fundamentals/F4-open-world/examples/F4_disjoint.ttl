@@ -1,0 +1,17 @@
+@prefix ex:   <https://shop.example/ns#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+# Module F4 example: disjoint classes and a contradiction.
+
+ex:Team a owl:Class .
+
+ex:Person a owl:Class ;
+    owl:disjointWith ex:Team .
+
+ex:ownedBy a owl:ObjectProperty ;
+    rdfs:range ex:Team .
+
+ex:alice a ex:Person .
+ex:search ex:ownedBy ex:alice .

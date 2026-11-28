@@ -1,0 +1,108 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ex:   <https://shop.example/ns#> .
+@prefix chk:  <https://shop.example/checks/f3#> .
+
+# Checks for module F3. Module F7 explains how shapes work.
+
+# ---------------------------------------------------------------------------
+# Every class and property in the file is documented
+# ---------------------------------------------------------------------------
+chk:DocumentedTermShape a sh:NodeShape ;
+    sh:targetClass rdfs:Class, rdf:Property ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:languageIn ( "en" ) ;
+        sh:message "Give every class and property one English rdfs:label, such as \"data store\"@en." ;
+    ] ;
+    sh:property [
+        sh:path rdfs:comment ;
+        sh:minCount 1 ;
+        sh:languageIn ( "en" ) ;
+        sh:message "Give every class and property an English rdfs:comment that says what it means." ;
+    ] .
+
+# ---------------------------------------------------------------------------
+# The new classes
+# ---------------------------------------------------------------------------
+chk:DataStoreShape a sh:NodeShape ;
+    sh:targetNode ex:DataStore ;
+    sh:property [ sh:path rdf:type ; sh:hasValue rdfs:Class ;
+        sh:message "Define ex:DataStore as a class: ex:DataStore a rdfs:Class." ] ;
+    sh:property [ sh:path rdfs:subClassOf ; sh:hasValue ex:Component ;
+        sh:message "A data store is a kind of component: rdfs:subClassOf ex:Component." ] .
+
+chk:CacheShape a sh:NodeShape ;
+    sh:targetNode ex:Cache ;
+    sh:property [ sh:path rdf:type ; sh:hasValue rdfs:Class ;
+        sh:message "Define ex:Cache as a class." ] ;
+    sh:property [ sh:path rdfs:subClassOf ; sh:hasValue ex:DataStore ;
+        sh:message "A cache is a kind of data store: rdfs:subClassOf ex:DataStore." ] .
+
+# ---------------------------------------------------------------------------
+# The new properties
+# ---------------------------------------------------------------------------
+chk:UsesDataStoreShape a sh:NodeShape ;
+    sh:targetNode ex:usesDataStore ;
+    sh:property [ sh:path rdf:type ; sh:hasValue rdf:Property ;
+        sh:message "Define ex:usesDataStore as a property: a rdf:Property." ] ;
+    sh:property [ sh:path rdfs:domain ; sh:hasValue ex:Service ;
+        sh:message "The subject of ex:usesDataStore is a service: rdfs:domain ex:Service." ] ;
+    sh:property [ sh:path rdfs:range ; sh:hasValue ex:DataStore ;
+        sh:message "The object of ex:usesDataStore is a data store: rdfs:range ex:DataStore." ] .
+
+chk:ReadWriteShape a sh:NodeShape ;
+    sh:targetNode ex:readsFrom, ex:writesTo ;
+    sh:property [ sh:path rdf:type ; sh:hasValue rdf:Property ;
+        sh:message "Define this as a property: a rdf:Property." ] ;
+    sh:property [ sh:path rdfs:subPropertyOf ; sh:hasValue ex:usesDataStore ;
+        sh:message "Make this a sub-property of ex:usesDataStore." ] .
+
+# ---------------------------------------------------------------------------
+# The lifecycle list, with SKOS
+# ---------------------------------------------------------------------------
+chk:LifecycleSchemeShape a sh:NodeShape ;
+    sh:targetNode ex:Lifecycle ;
+    sh:property [ sh:path rdf:type ; sh:hasValue skos:ConceptScheme ;
+        sh:message "Define ex:Lifecycle as a skos:ConceptScheme." ] .
+
+chk:LifecycleStageShape a sh:NodeShape ;
+    sh:targetNode ex:experimental, ex:production, ex:retired ;
+    sh:property [ sh:path rdf:type ; sh:hasValue skos:Concept ;
+        sh:message "Define this stage as a skos:Concept." ] ;
+    sh:property [ sh:path skos:inScheme ; sh:hasValue ex:Lifecycle ;
+        sh:message "Put this stage in the scheme: skos:inScheme ex:Lifecycle." ] ;
+    sh:property [ sh:path skos:prefLabel ; sh:minCount 1 ; sh:languageIn ( "en" ) ;
+        sh:message "Give this stage an English skos:prefLabel." ] .
+
+chk:LifecyclePropertyShape a sh:NodeShape ;
+    sh:targetNode ex:lifecycle ;
+    sh:property [ sh:path rdf:type ; sh:hasValue rdf:Property ;
+        sh:message "Define ex:lifecycle as a property." ] ;
+    sh:property [ sh:path rdfs:domain ; sh:hasValue ex:Component ;
+        sh:message "Any component can have a lifecycle stage: rdfs:domain ex:Component." ] ;
+    sh:property [ sh:path rdfs:range ; sh:hasValue skos:Concept ;
+        sh:message "The object of ex:lifecycle is a SKOS concept: rdfs:range skos:Concept." ] .
+
+# ---------------------------------------------------------------------------
+# The data
+# ---------------------------------------------------------------------------
+chk:SessionCacheShape a sh:NodeShape ;
+    sh:targetNode ex:sessionCache ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ex:Cache ;
+        sh:message "ex:sessionCache is a cache: a ex:Cache." ] ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ;
+        sh:message "Give the session cache its label, \"Session cache\"@en." ] ;
+    sh:property [ sh:path ex:ownedBy ; sh:hasValue ex:basketTeam ;
+        sh:message "The basket team owns the session cache." ] ;
+    sh:property [ sh:path ex:lifecycle ; sh:hasValue ex:production ;
+        sh:message "The session cache is in production: ex:lifecycle ex:production." ] .
+
+chk:BasketShape a sh:NodeShape ;
+    sh:targetNode ex:basket ;
+    sh:property [ sh:path ex:writesTo ; sh:hasValue ex:sessionCache ;
+        sh:message "The basket writes to the session cache: ex:writesTo ex:sessionCache." ] .

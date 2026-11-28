@@ -1,0 +1,96 @@
+@prefix ex:   <https://shop.example/ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# Module F5 example data: the shop's services, data stores and teams.
+# The worked example and the exercise query this graph.
+
+# ---------------------------------------------------------------------------
+# The parts of the vocabulary that the queries need
+# ---------------------------------------------------------------------------
+ex:Service rdfs:subClassOf ex:Component .
+ex:DataStore rdfs:subClassOf ex:Component .
+ex:Cache rdfs:subClassOf ex:DataStore .
+
+ex:experimental a skos:Concept ; skos:prefLabel "experimental"@en .
+ex:production a skos:Concept ; skos:prefLabel "production"@en .
+ex:retired a skos:Concept ; skos:prefLabel "retired"@en .
+
+# ---------------------------------------------------------------------------
+# Teams
+# ---------------------------------------------------------------------------
+ex:webTeam a ex:Team ; rdfs:label "Web team"@en .
+ex:discoveryTeam a ex:Team ; rdfs:label "Discovery team"@en .
+ex:basketTeam a ex:Team ; rdfs:label "Basket team"@en .
+ex:paymentsTeam a ex:Team ; rdfs:label "Payments team"@en .
+
+# ---------------------------------------------------------------------------
+# Services
+# ---------------------------------------------------------------------------
+ex:storefront a ex:Service ;
+    rdfs:label "Storefront"@en, "ストアフロント"@ja ;
+    ex:ownedBy ex:webTeam ;
+    ex:replicas 4 ;
+    ex:lifecycle ex:production ;
+    ex:dependsOn ex:search, ex:catalogue, ex:basket, ex:checkout .
+
+ex:search a ex:Service ;
+    rdfs:label "Search"@en, "検索"@ja ;
+    ex:ownedBy ex:discoveryTeam ;
+    ex:replicas 2 ;
+    ex:lifecycle ex:production ;
+    ex:dependsOn ex:searchIndex .
+
+ex:catalogue a ex:Service ;
+    rdfs:label "Catalogue"@en ;
+    ex:ownedBy ex:discoveryTeam ;
+    ex:replicas 3 ;
+    ex:lifecycle ex:production ;
+    ex:dependsOn ex:productDatabase .
+
+ex:basket a ex:Service ;
+    rdfs:label "Basket"@en ;
+    ex:ownedBy ex:basketTeam ;
+    ex:replicas 3 ;
+    ex:lifecycle ex:production ;
+    ex:dependsOn ex:catalogue, ex:sessionCache .
+
+ex:orderHistory a ex:Service ;
+    rdfs:label "Order history"@en ;
+    ex:ownedBy ex:basketTeam ;
+    ex:replicas 3 ;
+    ex:lifecycle ex:production ;
+    ex:dependsOn ex:orderDatabase .
+
+ex:checkout a ex:Service ;
+    rdfs:label "Checkout"@en, "レジ"@ja ;
+    ex:ownedBy ex:paymentsTeam ;
+    ex:replicas 3 ;
+    ex:lifecycle ex:production ;
+    ex:dependsOn ex:basket, ex:payments, ex:orderDatabase .
+
+ex:payments a ex:Service ;
+    rdfs:label "Payments"@en ;
+    ex:ownedBy ex:paymentsTeam ;
+    ex:replicas 4 ;
+    ex:lifecycle ex:production ;
+    ex:dependsOn ex:legacyBilling .
+
+ex:recommendations a ex:Service ;
+    rdfs:label "Recommendations"@en ;
+    ex:replicas 1 ;
+    ex:lifecycle ex:experimental ;
+    ex:dependsOn ex:catalogue .
+
+ex:legacyBilling a ex:Service ;
+    rdfs:label "Legacy billing"@en ;
+    ex:replicas 1 ;
+    ex:lifecycle ex:retired .
+
+# ---------------------------------------------------------------------------
+# Data stores
+# ---------------------------------------------------------------------------
+ex:productDatabase a ex:DataStore ; rdfs:label "Product database"@en .
+ex:orderDatabase a ex:DataStore ; rdfs:label "Order database"@en .
+ex:searchIndex a ex:DataStore ; rdfs:label "Search index"@en .
+ex:sessionCache a ex:Cache ; rdfs:label "Session cache"@en .

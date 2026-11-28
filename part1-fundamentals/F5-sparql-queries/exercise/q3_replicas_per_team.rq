@@ -1,0 +1,9 @@
+PREFIX ex:   <https://shop.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Question 3: how many replicas does each team run in total? Select ?team and
+# ?total, with the largest total first.
+SELECT ?team ?total
+WHERE {
+    # TODO
+}

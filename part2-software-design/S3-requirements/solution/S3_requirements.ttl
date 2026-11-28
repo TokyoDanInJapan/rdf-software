@@ -1,0 +1,34 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix unit:    <http://qudt.org/vocab/unit/> .
+
+# Module S3 solution: a need, a measurable property and a requirement.
+
+hub:SN-05 a ph:StakeholderNeed ;
+    dcterms:identifier "SN-05" ;
+    rdfs:label "Fast booking"@en ;
+    ph:statement "Carriers want their booking systems to get an answer from ParcelHub without a noticeable wait."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:stakeholder hub:carrierSystem .
+
+# In seconds, like every other short duration in the case study, so 500 ms is 0.5.
+ph:bookingResponseTime a rdf:Property ;
+    rdfs:label "booking response time"@en ;
+    rdfs:comment "The time that the Carrier API takes to answer a booking request, in seconds."@en ;
+    rdfs:domain ph:System ;
+    rdfs:range xsd:decimal ;
+    qudt:hasUnit unit:SEC .
+
+hub:SR-08 a ph:SystemRequirement ;
+    dcterms:identifier "SR-08" ;
+    rdfs:label "Booking response time"@en ;
+    ph:statement "The Carrier API shall answer a booking request within 500 milliseconds."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:derivedFrom hub:SN-05 ;
+    ph:constrains ph:bookingResponseTime ;
+    ph:maximum 0.5 .

@@ -1,0 +1,58 @@
+@prefix ex:   <https://shop.example/ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Module F7 example data: teams and data stores, with some mistakes for the
+# example shapes to find. examples/F7_shapes.ttl holds the shapes.
+
+ex:Cache rdfs:subClassOf ex:DataStore .
+
+# ---------------------------------------------------------------------------
+# Teams
+# ---------------------------------------------------------------------------
+ex:discoveryTeam a ex:Team ;
+    rdfs:label "Discovery team"@en ;
+    ex:contact <mailto:discovery@shop.example> .
+
+ex:basketTeam a ex:Team ;
+    rdfs:label "Basket team"@en ;
+    ex:contact <mailto:basket@shop.example> .
+
+# A misspelt property: ex:lable instead of rdfs:label
+ex:paymentsTeam a ex:Team ;
+    ex:lable "Payments team"@en ;
+    ex:contact <mailto:payments@shop.example> .
+
+ex:alice a ex:Person ;
+    rdfs:label "Alice"@en .
+
+# ---------------------------------------------------------------------------
+# Data stores
+# ---------------------------------------------------------------------------
+ex:productDatabase a ex:DataStore ;
+    rdfs:label "Product database"@en ;
+    ex:ownedBy ex:discoveryTeam ;
+    ex:backupPolicy ex:daily .
+
+# A person, not a team, owns this data store.
+ex:orderDatabase a ex:DataStore ;
+    rdfs:label "Order database"@en ;
+    ex:ownedBy ex:alice ;
+    ex:backupPolicy ex:hourly .
+
+# No backup policy, so the shapes give a warning.
+ex:sessionCache a ex:Cache ;
+    rdfs:label "Session cache"@en ;
+    ex:ownedBy ex:basketTeam .
+
+# No service uses this data store, so the shapes give an informational result.
+ex:oldReports a ex:DataStore ;
+    rdfs:label "Old reports"@en ;
+    ex:ownedBy ex:discoveryTeam ;
+    ex:backupPolicy ex:none .
+
+# ---------------------------------------------------------------------------
+# Services that use the data stores
+# ---------------------------------------------------------------------------
+ex:catalogue ex:dependsOn ex:productDatabase .
+ex:checkout ex:dependsOn ex:orderDatabase .
+ex:basket ex:dependsOn ex:sessionCache .

@@ -1,0 +1,64 @@
+@prefix ex:      <https://shop.example/ns#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix schema:  <https://schema.org/> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+
+# Module F3 example: a small vocabulary for the shop's software.
+# examples/F3_data.ttl uses it.
+
+<https://shop.example/ns> dcterms:title "Shop software vocabulary"@en ;
+    dcterms:description "Terms that describe the shop's services and the teams that own them."@en .
+
+# ---------------------------------------------------------------------------
+# Classes
+# ---------------------------------------------------------------------------
+ex:Component a rdfs:Class ;
+    rdfs:label "Component"@en ;
+    rdfs:comment "Anything that a team builds, deploys or runs."@en .
+
+ex:Service a rdfs:Class ;
+    rdfs:subClassOf ex:Component ;
+    rdfs:label "Service"@en ;
+    rdfs:comment "A component that runs as a process and answers requests."@en .
+
+ex:Team a rdfs:Class ;
+    rdfs:subClassOf schema:Organization ;
+    rdfs:label "Team"@en ;
+    rdfs:comment "A group of people that owns components."@en .
+
+# ---------------------------------------------------------------------------
+# Properties
+# ---------------------------------------------------------------------------
+ex:dependsOn a rdf:Property ;
+    rdfs:label "depends on"@en ;
+    rdfs:comment "The subject cannot work without the object."@en ;
+    rdfs:domain ex:Component ;
+    rdfs:range ex:Component .
+
+ex:callsApiOf a rdf:Property ;
+    rdfs:subPropertyOf ex:dependsOn ;
+    rdfs:label "calls the API of"@en ;
+    rdfs:comment "The subject sends requests to the object's API."@en ;
+    rdfs:domain ex:Service ;
+    rdfs:range ex:Service .
+
+ex:ownedBy a rdf:Property ;
+    rdfs:label "owned by"@en ;
+    rdfs:comment "The team that is responsible for the component."@en ;
+    rdfs:domain ex:Component ;
+    rdfs:range ex:Team .
+
+ex:replicas a rdf:Property ;
+    rdfs:label "replicas"@en ;
+    rdfs:comment "The number of copies of the service that run at the same time."@en ;
+    rdfs:domain ex:Service ;
+    rdfs:range xsd:integer .
+
+ex:memoryLimit a rdf:Property ;
+    rdfs:label "memory limit"@en ;
+    rdfs:comment "The most memory that one replica may use, as a quantity with a unit."@en ;
+    rdfs:domain ex:Service ;
+    rdfs:range qudt:QuantityValue .

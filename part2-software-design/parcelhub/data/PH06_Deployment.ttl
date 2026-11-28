@@ -1,0 +1,83 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# The deployment view of ParcelHub (module S7), shared by every
+# configuration: the platforms, the variation points with their options, and
+# where each component runs. Each configuration selects one option for each
+# variation point, in its own named graph in variants/PH06_Configurations.trig.
+
+# ===========================================================================
+# Variation points
+# ===========================================================================
+hub:lockerBoard a ph:ExecutionPlatform, ph:VariationPoint ;
+    rdfs:label "Locker board"@en ;
+    dcterms:description "The computer inside each locker unit."@en ;
+    ph:option hub:standardBoard .
+
+hub:lockerConnection a ph:VariationPoint ;
+    rdfs:label "Locker connection"@en ;
+    dcterms:description "How each locker unit connects to the cloud."@en ;
+    ph:option hub:lteModem, hub:ethernetAdapter .
+
+hub:cloudHosting a ph:ExecutionPlatform, ph:VariationPoint ;
+    rdfs:label "Cloud hosting"@en ;
+    dcterms:description "Where the cloud services and the operator portal run."@en ;
+    ph:option hub:publicCluster, hub:campusServer .
+
+# ===========================================================================
+# Platforms and connections
+# ===========================================================================
+
+# The firmware must leave half of the board's memory free, for updates and
+# logs, so its budget is 256 MiB.
+hub:standardBoard a ph:ExecutionPlatform ;
+    rdfs:label "Standard locker board"@en ;
+    dcterms:description "An ARM single-board computer."@en ;
+    ph:platformKind ph:embeddedBoard ;
+    ph:memory 512 ;
+    ph:memoryBudget 256 ;
+    ph:cpuCores 4 .
+
+hub:publicCluster a ph:ExecutionPlatform ;
+    rdfs:label "Public cloud cluster"@en ;
+    dcterms:description "A Kubernetes cluster in a public cloud, with three nodes of 16 GiB and 8 cores each."@en ;
+    ph:platformKind ph:containerCluster ;
+    ph:memory 49152 ;
+    ph:cpuCores 24 .
+
+hub:campusServer a ph:ExecutionPlatform ;
+    rdfs:label "Campus server"@en ;
+    dcterms:description "One server in the customer's data centre."@en ;
+    ph:platformKind ph:server ;
+    ph:memory 65536 ;
+    ph:cpuCores 32 .
+
+hub:managedDatabase a ph:ExecutionPlatform ;
+    rdfs:label "Managed database"@en ;
+    dcterms:description "A managed PostgreSQL service with a standby replica."@en ;
+    ph:platformKind ph:managedService .
+
+hub:lteModem a ph:NetworkConnection ;
+    rdfs:label "LTE modem"@en ;
+    dcterms:description "A cellular connection, for lockers without a wired network."@en .
+
+hub:ethernetAdapter a ph:NetworkConnection ;
+    rdfs:label "Ethernet adapter"@en ;
+    dcterms:description "A wired connection, for lockers inside buildings."@en .
+
+# ===========================================================================
+# Where each component runs. The locker firmware is one image, so it runs on
+# the board as a whole. Each cloud service is a separate container.
+# ===========================================================================
+hub:lockerFirmware ph:deployedOn hub:lockerBoard .
+
+hub:apiGateway ph:deployedOn hub:cloudHosting .
+hub:bookingService ph:deployedOn hub:cloudHosting .
+hub:accessCodeService ph:deployedOn hub:cloudHosting .
+hub:notificationService ph:deployedOn hub:cloudHosting .
+hub:lockerFleetService ph:deployedOn hub:cloudHosting .
+hub:operatorPortal ph:deployedOn hub:cloudHosting .
+
+hub:parcelDatabase ph:deployedOn hub:managedDatabase .

@@ -1,0 +1,15 @@
+PREFIX ph:   <https://parcelhub.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Events that can arrive in a state that has no transition for them. Running
+# code would ignore them, or fail.
+SELECT ?machine ?state ?event
+WHERE {
+    ?e ph:canOccurIn ?s ;
+        rdfs:label ?event .
+    ?m ph:hasState ?s ;
+        rdfs:label ?machine .
+    ?s rdfs:label ?state .
+    FILTER NOT EXISTS { ?s ph:transition/ph:trigger ?e }
+}
+ORDER BY ?machine ?state ?event

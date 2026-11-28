@@ -1,0 +1,25 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Module S2 exercise: extend the ParcelHub context. This file adds to
+# parcelhub/data/PH01_Context.ttl. Do not edit the case study file.
+# Run `python tools/check.py S2`. The checker reads this file together with
+# the ParcelHub graph, and applies the case study's shapes as well as the
+# module's own.
+
+# TODO 1: Carriers must be able to cancel a booking before the courier deposits
+#         the parcel. Add the use case hub:cancelBooking, with a label, the
+#         subject hub:parcelHub, the actor hub:carrierSystem and an objective.
+#         Give it four steps, in order: find the booking, check that the parcel
+#         is not in the locker yet, release the compartment, and confirm the
+#         cancellation to the carrier.
+
+# TODO 2: Building managers want to see the lockers in their building. Add the
+#         person role hub:buildingManager, and the use case hub:viewLockerStatus
+#         with the building manager as its actor.
+
+# TODO 3: The building manager uses a web page: add the external interface
+#         hub:buildingPortal, over HTTPS, on hub:parcelHub, and say that the
+#         building manager connects through it.

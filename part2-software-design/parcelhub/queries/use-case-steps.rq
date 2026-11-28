@@ -1,0 +1,15 @@
+PREFIX ph:  <https://parcelhub.example/ns#>
+PREFIX hub: <https://parcelhub.example/id/>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
+# The steps of one use case, in order. SPARQL has no list index, so the query
+# counts the list nodes up to each step: the first step has position 1.
+SELECT (COUNT(?before) AS ?position) ?step
+WHERE {
+    hub:deliverParcel ph:steps ?list .
+    ?list rdf:rest* ?before .
+    ?before rdf:rest* ?node .
+    ?node rdf:first ?step .
+}
+GROUP BY ?node ?step
+ORDER BY ?position

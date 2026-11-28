@@ -1,0 +1,42 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix api:     <https://parcelhub.example/api/> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix unit:    <http://qudt.org/vocab/unit/> .
+
+# Capstone: temperature-controlled compartments. Read the brief in the
+# module's README. Add your design to this folder, in as many Turtle and TriG
+# files as you like, without editing the case study files. Run
+# `python tools/check.py S9` after each step.
+#
+# Use these two IRIs, so that the checker can find your work:
+#   hub:groceryChain        the grocery chain
+#   hub:temperatureMonitor  the temperature monitoring component in the firmware
+
+# Step 1: Context. The grocery chain as an actor, a use case for chilled
+#         delivery, and any new external interface.
+
+# Step 2: Requirements. At least one stakeholder need and three system
+#         requirements, at least two of them with a limit and a unit.
+
+# Step 3: Logical architecture. The temperature monitor, and any changes in
+#         the cloud. A chain for each new property that the design computes.
+
+# Step 4: Interfaces and data. New messages, and the interface that carries
+#         them.
+
+# Step 5: Behaviour. A state machine with a 15-minute timeout, and any
+#         change to a workflow.
+
+# Step 6: Deployment. Refrigeration as a variation point, and a
+#         configuration that selects it, in a named graph of a TriG file.
+
+# Step 7: Verification. At least one software requirement, the claims, and
+#         at least one test case.
+
+# Step 8: Review. Write README.md in this folder: your decisions, the
+#         alternatives, and your open questions.

@@ -1,0 +1,14 @@
+PREFIX ph:   <https://parcelhub.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# States that the machine can never enter: no path of transitions leads to
+# them from the initial state. The path ph:transition/ph:to goes from a state
+# through a transition to the next state.
+SELECT ?machine ?state
+WHERE {
+    ?m ph:hasState ?s ;
+        rdfs:label ?machine .
+    ?s rdfs:label ?state .
+    FILTER NOT EXISTS { ?m ph:initialState/(ph:transition/ph:to)* ?s }
+}
+ORDER BY ?machine ?state

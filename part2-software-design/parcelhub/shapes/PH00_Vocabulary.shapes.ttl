@@ -1,0 +1,52 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix ph:   <https://parcelhub.example/ns#> .
+@prefix phs:  <https://parcelhub.example/shapes#> .
+
+# The rules for the ParcelHub vocabulary (module S1).
+
+phs: sh:declare [ sh:prefix "ph" ; sh:namespace "https://parcelhub.example/ns#"^^xsd:anyURI ] .
+
+# Every class and property has one English label and an English comment.
+phs:TermShape a sh:NodeShape ;
+    sh:targetClass rdfs:Class, rdf:Property ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:languageIn ( "en" ) ;
+        sh:message "A term needs one English rdfs:label." ;
+    ] ;
+    sh:property [
+        sh:path rdfs:comment ;
+        sh:minCount 1 ;
+        sh:languageIn ( "en" ) ;
+        sh:message "A term needs an English rdfs:comment that defines it." ;
+    ] .
+
+# Every property has a domain and a range, so that a reader knows what it links.
+phs:PropertyShape a sh:NodeShape ;
+    sh:targetClass rdf:Property ;
+    sh:property [ sh:path rdfs:domain ; sh:minCount 1 ; sh:message "A property needs an rdfs:domain." ] ;
+    sh:property [ sh:path rdfs:range ; sh:minCount 1 ; sh:message "A property needs an rdfs:range." ] .
+
+# A property with a unit holds plain numbers.
+phs:UnitShape a sh:NodeShape ;
+    sh:targetSubjectsOf qudt:hasUnit ;
+    sh:property [
+        sh:path rdfs:range ;
+        sh:in ( xsd:decimal xsd:integer ) ;
+        sh:message "A property with a unit needs the range xsd:decimal or xsd:integer." ;
+    ] .
+
+# Every value in a controlled list has a label and a scheme.
+phs:ConceptShape a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:property [ sh:path skos:prefLabel ; sh:minCount 1 ; sh:languageIn ( "en" ) ;
+        sh:message "A concept needs an English skos:prefLabel." ] ;
+    sh:property [ sh:path skos:inScheme ; sh:minCount 1 ; sh:class skos:ConceptScheme ;
+        sh:message "A concept needs a skos:inScheme that is a skos:ConceptScheme." ] .

@@ -1,0 +1,120 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# The context view of ParcelHub (module S2). The system is a black box: this
+# file says who and what interacts with it, through which interfaces, and why.
+# It gives the measurable properties of the system no values. The
+# requirements in PH02 constrain them, and the design in PH03 gives them
+# values.
+
+# ===========================================================================
+# The system of interest
+# ===========================================================================
+hub:parcelHub a ph:System ;
+    rdfs:label "ParcelHub"@en ;
+    dcterms:description "A network of smart parcel lockers, with firmware in each locker, cloud services, an operator portal, and APIs for courier companies and recipient apps."@en ;
+    ph:hasInterface hub:carrierApi, hub:recipientApi, hub:touchPanel, hub:messaging .
+
+# ===========================================================================
+# External interfaces
+# ===========================================================================
+hub:carrierApi a ph:ExternalInterface ;
+    rdfs:label "Carrier API"@en ;
+    dcterms:description "The API through which courier companies book, change and cancel compartments."@en ;
+    ph:protocol ph:https .
+
+hub:recipientApi a ph:ExternalInterface ;
+    rdfs:label "Recipient API"@en ;
+    dcterms:description "The API that the recipient app uses to show parcels and pickup codes."@en ;
+    ph:protocol ph:https .
+
+hub:touchPanel a ph:ExternalInterface ;
+    rdfs:label "Touch panel"@en ;
+    dcterms:description "The touchscreen on each locker, where couriers and recipients enter codes."@en .
+
+hub:messaging a ph:ExternalInterface ;
+    rdfs:label "Messaging"@en ;
+    dcterms:description "The connection to the messaging provider, which delivers SMS and push notifications."@en ;
+    ph:protocol ph:https .
+
+# ===========================================================================
+# Actors
+# ===========================================================================
+hub:recipient a ph:PersonRole ;
+    rdfs:label "Recipient"@en ;
+    dcterms:description "A person who collects a parcel from a locker."@en ;
+    ph:connectsThrough hub:touchPanel, hub:recipientApi .
+
+hub:courier a ph:PersonRole ;
+    rdfs:label "Courier"@en ;
+    dcterms:description "A delivery driver who puts parcels into lockers."@en ;
+    ph:connectsThrough hub:touchPanel .
+
+hub:operator a ph:PersonRole ;
+    rdfs:label "Operator"@en ;
+    dcterms:description "ParcelHub staff who monitor the locker network and fix faults."@en .
+
+hub:carrierSystem a ph:ExternalSystem ;
+    rdfs:label "Carrier system"@en ;
+    dcterms:description "The IT system of a courier company, which books compartments."@en ;
+    ph:connectsThrough hub:carrierApi .
+
+hub:messagingGateway a ph:ExternalSystem ;
+    rdfs:label "Messaging gateway"@en ;
+    dcterms:description "An external provider that delivers SMS and push notifications."@en ;
+    ph:connectsThrough hub:messaging .
+
+# ===========================================================================
+# Use cases
+# ===========================================================================
+hub:bookCompartment a ph:UseCase ;
+    rdfs:label "Book a compartment"@en ;
+    ph:subject hub:parcelHub ;
+    ph:actor hub:carrierSystem ;
+    ph:objective "A compartment of the right size is reserved for the parcel."@en .
+
+hub:deliverParcel a ph:UseCase ;
+    rdfs:label "Deliver a parcel"@en ;
+    ph:subject hub:parcelHub ;
+    ph:actor hub:courier, hub:messagingGateway ;
+    ph:objective "The parcel is locked in, and the recipient has a pickup code."@en ;
+    ph:steps (
+        "Authenticate the courier"@en
+        "Open the reserved compartment"@en
+        "Place the parcel"@en
+        "Close the door"@en
+        "Notify the recipient"@en
+    ) .
+
+hub:authenticateRecipient a ph:UseCase ;
+    rdfs:label "Authenticate the recipient"@en ;
+    ph:subject hub:parcelHub ;
+    ph:actor hub:recipient ;
+    ph:objective "The recipient has proved the right to a parcel with a pickup code or a QR code."@en .
+
+hub:collectParcel a ph:UseCase ;
+    rdfs:label "Collect a parcel"@en ;
+    ph:subject hub:parcelHub ;
+    ph:actor hub:recipient ;
+    ph:objective "The recipient has the parcel, and the compartment is free again."@en ;
+    ph:includes hub:authenticateRecipient ;
+    ph:steps (
+        "Authenticate the recipient"@en
+        "Open the compartment"@en
+        "Take the parcel"@en
+        "Close the door"@en
+    ) .
+
+hub:returnExpiredParcel a ph:UseCase ;
+    rdfs:label "Return an expired parcel"@en ;
+    ph:subject hub:parcelHub ;
+    ph:actor hub:courier ;
+    ph:objective "A parcel that nobody collected before its code expired is back with the courier."@en .
+
+hub:monitorLockerNetwork a ph:UseCase ;
+    rdfs:label "Monitor the locker network"@en ;
+    ph:subject hub:parcelHub ;
+    ph:actor hub:operator ;
+    ph:objective "Every faulty compartment is out of service, and the operator knows why."@en .

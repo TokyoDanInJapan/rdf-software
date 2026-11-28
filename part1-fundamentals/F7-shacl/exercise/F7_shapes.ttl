@@ -1,0 +1,37 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://shop.example/ns#> .
+@prefix shp:  <https://shop.example/shapes#> .
+
+shp: sh:declare [
+    sh:prefix "ex" ;
+    sh:namespace "https://shop.example/ns#"^^xsd:anyURI
+] .
+
+# Module F7 exercise: write the shapes for the shop's services.
+# tools/check.py tests your shapes against the graphs in checks/cases/.
+# Run `python tools/check.py F7` to see which mistakes your shapes still miss.
+
+shp:ServiceShape a sh:NodeShape ;
+    sh:targetClass ex:Service ;
+
+    # Given: every service has at least one English label.
+    sh:property [
+        sh:path rdfs:label ;
+        # At least one of the labels is in English. sh:languageIn on its own
+        # would require every label to be in English.
+        sh:qualifiedValueShape [ sh:languageIn ( "en" ) ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:message "A service needs an English label." ;
+    ] .
+
+    # TODO 1: Every service has exactly one owner (ex:ownedBy), and the owner
+    #         is an ex:Team.
+    # TODO 2: Every service has exactly one ex:replicas value: an xsd:integer of
+    #         at least 1.
+    # TODO 3: Every service has exactly one ex:lifecycle value, which is one of
+    #         ex:experimental, ex:production and ex:retired.
+    # TODO 4: Write a second node shape with a SPARQL constraint: a service in
+    #         production must not depend on a retired component. Services that
+    #         are not in production may.

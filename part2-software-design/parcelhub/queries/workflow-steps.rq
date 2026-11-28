@@ -1,0 +1,29 @@
+PREFIX ph:   <https://parcelhub.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# The steps of every workflow, with the component that performs each one. The
+# property path follows ph:next and both branches of a decision. The steps
+# are sorted by how many steps can come before them, which is their order in
+# a workflow without loops.
+SELECT ?workflow ?step ?kind ?performedBy
+WHERE {
+    {
+        SELECT ?w ?s (COUNT(DISTINCT ?before) AS ?depth)
+        WHERE {
+            ?w ph:firstStep/(ph:next|ph:ifTrue|ph:ifFalse)* ?s .
+            OPTIONAL {
+                ?w ph:firstStep/(ph:next|ph:ifTrue|ph:ifFalse)* ?before .
+                ?before (ph:next|ph:ifTrue|ph:ifFalse)+ ?s .
+            }
+        }
+        GROUP BY ?w ?s
+    }
+    ?w rdfs:label ?workflow .
+    ?s rdfs:label ?step ;
+        a ?class .
+    ?class rdfs:label ?kind .
+    FILTER (?class IN (ph:Action, ph:Decision, ph:Fork, ph:Join))
+    OPTIONAL { ?s ph:performedBy/rdfs:label ?performer }
+    BIND (COALESCE(?performer, "") AS ?performedBy)
+}
+ORDER BY ?workflow ?depth

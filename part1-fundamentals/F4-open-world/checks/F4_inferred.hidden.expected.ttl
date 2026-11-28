@@ -1,0 +1,12 @@
+@prefix ex:   <https://shop.example/ns#> .
+
+# The triples that an OWL 2 RL reasoner infers from examples/F4_shop.ttl,
+# without the trivial ones. Regenerate with:
+#   python tools/infer.py --owl part1-fundamentals/F4-open-world/examples/F4_shop.ttl
+
+ex:basket ex:dependsOn ex:catalogue, ex:productDatabase .
+ex:basket a ex:Component, ex:Service .
+ex:catalogue a ex:Component, ex:Service .
+ex:discoveryTeam ex:owns ex:catalogue .
+ex:discoveryTeam a ex:Team .
+ex:productDatabase a ex:Component .

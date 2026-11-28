@@ -1,0 +1,5 @@
+?team	?total
+<https://shop.example/ns#paymentsTeam>	"7"^^<http://www.w3.org/2001/XMLSchema#integer>
+<https://shop.example/ns#basketTeam>	"6"^^<http://www.w3.org/2001/XMLSchema#integer>
+<https://shop.example/ns#discoveryTeam>	"5"^^<http://www.w3.org/2001/XMLSchema#integer>
+<https://shop.example/ns#webTeam>	"4"^^<http://www.w3.org/2001/XMLSchema#integer>

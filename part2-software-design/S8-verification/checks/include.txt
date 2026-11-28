@@ -1,0 +1,15 @@
+# The exercise extends the ParcelHub graph, so it is checked with the case
+# study's data and SBOM, and with the shapes of the views up to this module.
+# The configurations in variants/, and the named graph in the exercise, are
+# checked one at a time.
+data: part2-software-design/parcelhub/data
+data: part2-software-design/parcelhub/sbom
+variants: part2-software-design/parcelhub/variants
+shapes: part2-software-design/parcelhub/shapes/PH00_Vocabulary.shapes.ttl
+shapes: part2-software-design/parcelhub/shapes/PH01_Context.shapes.ttl
+shapes: part2-software-design/parcelhub/shapes/PH02_Requirements.shapes.ttl
+shapes: part2-software-design/parcelhub/shapes/PH03_Architecture.shapes.ttl
+shapes: part2-software-design/parcelhub/shapes/PH04_Interfaces.shapes.ttl
+shapes: part2-software-design/parcelhub/shapes/PH05_Behaviour.shapes.ttl
+shapes: part2-software-design/parcelhub/shapes/PH06_Deployment.shapes.ttl
+shapes: part2-software-design/parcelhub/shapes/PH07_Verification.shapes.ttl

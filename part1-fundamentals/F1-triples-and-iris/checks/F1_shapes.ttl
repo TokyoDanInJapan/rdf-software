@@ -1,0 +1,68 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex:   <https://shop.example/ns#> .
+@prefix chk:  <https://shop.example/checks/f1#> .
+
+# Checks for module F1. Module F7 explains how shapes work.
+
+# The three services that the exercise asks for. sh:targetNode checks a node
+# even when the graph says nothing about it, so a missing service fails.
+chk:ServiceShape a sh:NodeShape ;
+    sh:targetNode ex:search, ex:catalogue, ex:basket ;
+    sh:targetClass ex:Service ;
+    sh:property [
+        sh:path rdf:type ;
+        sh:hasValue ex:Service ;
+        sh:message "Say that this resource is a service: rdf:type ex:Service." ;
+    ] ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:message "Give the service an English label, such as \"Search\"@en." ;
+    ] ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:languageIn ( "en" ) ;
+        sh:message "Write the label with a language tag: \"Search\"@en, not \"Search\"." ;
+    ] ;
+    sh:property [
+        sh:path ex:ownedBy ;
+        sh:maxCount 1 ;
+        sh:class ex:Team ;
+        sh:message "A service has one owner (ex:ownedBy), and the owner is an ex:Team." ;
+    ] ;
+    sh:property [
+        sh:path ex:repository ;
+        sh:minCount 1 ;
+        sh:message "Give the service its repository (ex:repository)." ;
+    ] ;
+    sh:property [
+        sh:path ex:repository ;
+        sh:nodeKind sh:IRI ;
+        sh:message "Write the repository as an IRI in angle brackets, <https://...>, not as a string in quotation marks." ;
+    ] .
+
+chk:BasketShape a sh:NodeShape ;
+    sh:targetNode ex:basket ;
+    sh:property [
+        sh:path ex:dependsOn ;
+        sh:hasValue ex:catalogue ;
+        sh:message "The basket depends on the catalogue: ex:basket ex:dependsOn ex:catalogue." ;
+    ] .
+
+chk:OwnerShape a sh:NodeShape ;
+    sh:targetNode ex:search, ex:catalogue ;
+    sh:property [
+        sh:path ex:ownedBy ;
+        sh:hasValue ex:discoveryTeam ;
+        sh:message "The discovery team owns this service." ;
+    ] .
+
+chk:BasketOwnerShape a sh:NodeShape ;
+    sh:targetNode ex:basket ;
+    sh:property [
+        sh:path ex:ownedBy ;
+        sh:hasValue ex:basketTeam ;
+        sh:message "The basket team owns the basket service." ;
+    ] .

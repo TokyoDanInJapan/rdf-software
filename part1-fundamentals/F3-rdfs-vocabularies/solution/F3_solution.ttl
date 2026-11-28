@@ -1,0 +1,100 @@
+@prefix ex:      <https://shop.example/ns#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix schema:  <https://schema.org/> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+
+# Module F3 solution.
+
+# ---------------------------------------------------------------------------
+# The vocabulary so far, from the example
+# ---------------------------------------------------------------------------
+ex:Component a rdfs:Class ;
+    rdfs:label "Component"@en ;
+    rdfs:comment "Anything that a team builds, deploys or runs."@en .
+
+ex:Service a rdfs:Class ;
+    rdfs:subClassOf ex:Component ;
+    rdfs:label "Service"@en ;
+    rdfs:comment "A component that runs as a process and answers requests."@en .
+
+ex:Team a rdfs:Class ;
+    rdfs:subClassOf schema:Organization ;
+    rdfs:label "Team"@en ;
+    rdfs:comment "A group of people that owns components."@en .
+
+ex:ownedBy a rdf:Property ;
+    rdfs:label "owned by"@en ;
+    rdfs:comment "The team that is responsible for the component."@en ;
+    rdfs:domain ex:Component ;
+    rdfs:range ex:Team .
+
+# ---------------------------------------------------------------------------
+# New terms
+# ---------------------------------------------------------------------------
+ex:DataStore a rdfs:Class ;
+    rdfs:subClassOf ex:Component ;
+    rdfs:label "Data store"@en ;
+    rdfs:comment "A component that keeps data, such as a database or a cache."@en .
+
+ex:Cache a rdfs:Class ;
+    rdfs:subClassOf ex:DataStore ;
+    rdfs:label "Cache"@en ;
+    rdfs:comment "A data store that keeps copies of data for fast reads. Its contents can be lost."@en .
+
+ex:usesDataStore a rdf:Property ;
+    rdfs:label "uses data store"@en ;
+    rdfs:comment "The service reads from or writes to the data store."@en ;
+    rdfs:domain ex:Service ;
+    rdfs:range ex:DataStore .
+
+ex:readsFrom a rdf:Property ;
+    rdfs:subPropertyOf ex:usesDataStore ;
+    rdfs:label "reads from"@en ;
+    rdfs:comment "The service reads data from the data store."@en .
+
+ex:writesTo a rdf:Property ;
+    rdfs:subPropertyOf ex:usesDataStore ;
+    rdfs:label "writes to"@en ;
+    rdfs:comment "The service writes data to the data store."@en .
+
+ex:Lifecycle a skos:ConceptScheme ;
+    skos:prefLabel "Lifecycle stages"@en .
+
+ex:experimental a skos:Concept ;
+    skos:inScheme ex:Lifecycle ;
+    skos:prefLabel "experimental"@en .
+
+ex:production a skos:Concept ;
+    skos:inScheme ex:Lifecycle ;
+    skos:prefLabel "production"@en .
+
+ex:retired a skos:Concept ;
+    skos:inScheme ex:Lifecycle ;
+    skos:prefLabel "retired"@en .
+
+ex:lifecycle a rdf:Property ;
+    rdfs:label "lifecycle stage"@en ;
+    rdfs:comment "The stage of the component in its lifecycle, from the ex:Lifecycle scheme."@en ;
+    rdfs:domain ex:Component ;
+    rdfs:range skos:Concept .
+
+# ---------------------------------------------------------------------------
+# Data
+# ---------------------------------------------------------------------------
+
+ex:basketTeam a ex:Team ;
+    rdfs:label "Basket team"@en .
+
+ex:basket a ex:Service ;
+    rdfs:label "Basket"@en ;
+    ex:ownedBy ex:basketTeam ;
+    ex:writesTo ex:sessionCache .
+
+ex:sessionCache a ex:Cache ;
+    rdfs:label "Session cache"@en ;
+    ex:ownedBy ex:basketTeam ;
+    ex:lifecycle ex:production .

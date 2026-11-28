@@ -1,0 +1,40 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Capstone reference design, step 6: refrigeration as a variation point, and
+# a configuration that uses it.
+
+ph:CompartmentEquipment a rdfs:Class ;
+    rdfs:label "compartment equipment"@en ;
+    rdfs:comment "Hardware in the compartments of a locker unit, apart from the doors and locks."@en .
+
+hub:refrigeration a ph:VariationPoint ;
+    rdfs:label "Refrigeration"@en ;
+    dcterms:description "Whether some compartments of a locker are chilled."@en ;
+    ph:option hub:noRefrigeration, hub:coolingUnit .
+
+hub:noRefrigeration a ph:CompartmentEquipment ;
+    rdfs:label "No refrigeration"@en .
+
+hub:coolingUnit a ph:CompartmentEquipment ;
+    rdfs:label "Cooling unit"@en ;
+    dcterms:description "A cooling unit for four compartments, with a temperature sensor in each."@en .
+
+# The city and campus networks must decide too. A file can add triples to a
+# named graph of another file: the graphs with the same name merge.
+hub:cityNetwork {
+    hub:cityNetwork ph:selects hub:noRefrigeration .
+}
+
+hub:campusNetwork {
+    hub:campusNetwork ph:selects hub:noRefrigeration .
+}
+
+hub:chilledCityNetwork {
+    hub:chilledCityNetwork a ph:Configuration ;
+        rdfs:label "Chilled city network"@en ;
+        dcterms:description "City lockers with chilled compartments, for grocery deliveries."@en ;
+        ph:selects hub:standardBoard, hub:lteModem, hub:publicCluster, hub:coolingUnit .
+}

@@ -1,0 +1,9 @@
+PREFIX ex:   <https://shop.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Question 1: list every service with its English label, ordered by label.
+# Select ?service and ?label. Some services also have a Japanese label.
+SELECT ?service ?label
+WHERE {
+    # TODO
+}

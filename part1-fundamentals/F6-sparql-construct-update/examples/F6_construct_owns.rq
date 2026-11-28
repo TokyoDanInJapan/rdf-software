@@ -1,0 +1,6 @@
+PREFIX ex: <https://shop.example/ns#>
+
+# Derive the inverse of ex:ownedBy: which services does each team own?
+# Module F4 got the same triples from owl:inverseOf and a reasoner.
+CONSTRUCT { ?team ex:owns ?service }
+WHERE { ?service ex:ownedBy ?team }

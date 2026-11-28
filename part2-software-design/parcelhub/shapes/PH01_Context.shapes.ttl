@@ -1,0 +1,85 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ph:   <https://parcelhub.example/ns#> .
+@prefix phs:  <https://parcelhub.example/shapes#> .
+
+# The rules for the context view (module S2).
+
+# Every thing has an English label. ph:Actor also reaches every ph:PersonRole
+# and ph:ExternalSystem, because the vocabulary makes them subclasses.
+phs:LabelledThingShape a sh:NodeShape ;
+    sh:targetClass ph:System, ph:ExternalInterface, ph:Actor, ph:UseCase ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:qualifiedValueShape [ sh:languageIn ( "en" ) ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:message "Give this thing an English rdfs:label." ;
+    ] .
+
+phs:SystemShape a sh:NodeShape ;
+    sh:targetClass ph:System ;
+    sh:property [
+        sh:path ph:hasInterface ;
+        sh:minCount 1 ;
+        sh:class ph:ExternalInterface ;
+        sh:message "A system needs at least one external interface, and each one must be a ph:ExternalInterface." ;
+    ] .
+
+phs:ExternalInterfaceShape a sh:NodeShape ;
+    sh:targetClass ph:ExternalInterface ;
+    sh:property [
+        sh:path [ sh:inversePath ph:hasInterface ] ;
+        sh:minCount 1 ;
+        sh:message "An external interface belongs to a system: some ph:System must have it as ph:hasInterface." ;
+    ] ;
+    sh:property [
+        sh:path ph:protocol ;
+        sh:maxCount 1 ;
+        sh:node phs:ProtocolShape ;
+        sh:message "An interface has at most one protocol, from the ph:Protocols scheme." ;
+    ] .
+
+phs:ProtocolShape a sh:NodeShape ;
+    sh:property [ sh:path skos:inScheme ; sh:hasValue ph:Protocols ] .
+
+phs:ActorShape a sh:NodeShape ;
+    sh:targetClass ph:Actor ;
+    sh:property [
+        sh:path [ sh:inversePath ph:actor ] ;
+        sh:minCount 1 ;
+        sh:message "An actor takes part in at least one use case." ;
+    ] ;
+    sh:property [
+        sh:path ph:connectsThrough ;
+        sh:class ph:ExternalInterface ;
+        sh:message "An actor connects through ph:ExternalInterface resources only." ;
+    ] .
+
+phs:UseCaseShape a sh:NodeShape ;
+    sh:targetClass ph:UseCase ;
+    sh:property [
+        sh:path ph:subject ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class ph:System ;
+        sh:message "A use case has exactly one subject, a ph:System." ;
+    ] ;
+    sh:property [
+        sh:path ph:actor ;
+        sh:minCount 1 ;
+        sh:class ph:Actor ;
+        sh:message "A use case has at least one actor, and each actor is a ph:Actor." ;
+    ] ;
+    sh:property [
+        sh:path ph:objective ;
+        sh:minCount 1 ;
+        sh:languageIn ( "en" ) ;
+        sh:message "A use case states its objective in English: what is true when it has succeeded." ;
+    ] ;
+    sh:property [
+        sh:path ph:includes ;
+        sh:class ph:UseCase ;
+        sh:message "A use case includes other use cases only." ;
+    ] .

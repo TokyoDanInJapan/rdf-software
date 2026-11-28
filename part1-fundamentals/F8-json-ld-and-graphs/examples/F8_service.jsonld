@@ -1,0 +1,21 @@
+{
+  "@context": {
+    "@base": "https://shop.example/id/",
+    "@vocab": "https://shop.example/ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "schema": "https://schema.org/",
+    "id": "@id",
+    "type": "@type",
+    "name": { "@id": "rdfs:label", "@language": "en" },
+    "owner": { "@id": "ownedBy", "@type": "@id" },
+    "dependsOn": { "@type": "@id" },
+    "repository": { "@id": "schema:codeRepository", "@type": "@id" }
+  },
+  "id": "checkout",
+  "type": "Service",
+  "name": "Checkout",
+  "owner": "payments-team",
+  "replicas": 3,
+  "dependsOn": ["basket", "payments"],
+  "repository": "https://git.shop.example/checkout"
+}

@@ -1,0 +1,15 @@
+@prefix ex:   <https://shop.example/ns#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+# Module F4 example: two teams describe the same service under two IRIs.
+
+# From the payments team's service catalogue
+ex:checkout ex:ownedBy ex:paymentsTeam .
+
+# From the platform team's deployment records
+ex:checkoutService ex:replicas 3 .
+
+# The link between the two
+ex:checkout owl:sameAs ex:checkoutService .

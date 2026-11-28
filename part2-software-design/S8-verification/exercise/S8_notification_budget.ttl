@@ -1,0 +1,25 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Module S8 exercise: a notification budget for the cloud back end. This file
+# adds to the case study. Do not edit the case study files. Run
+# `python tools/check.py S8`. The case study's shapes apply too, including the
+# rules for the trace chain.
+
+# TODO 1: SR-03 allows 60 seconds for a notification. Give the cloud back end
+#         45 of them. Add the software requirement hub:SWR-04 "Notification
+#         path budget": the cloud back end shall deliver a notification
+#         within 45 seconds of a deposit. It decomposes SR-03 and constrains
+#         ph:notificationDelay.
+
+# TODO 2: The cloud back end claims to satisfy SWR-04.
+
+# TODO 3: Add the test case hub:TC-03 "Notification delay". It is a test on
+#         the cloud back end that verifies SWR-04: in staging, publish 50
+#         deposit events, and measure the time until the SMS gateway stub
+#         receives each notification.
+
+# TODO 4: Check your claim with the verification script, as the module's
+#         README shows. What value does the design give SWR-04?

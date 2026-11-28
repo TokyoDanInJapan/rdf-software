@@ -1,0 +1,25 @@
+<https://shop.example/ns#checkout> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://shop.example/ns#Service> .
+<https://shop.example/ns#checkout> <http://www.w3.org/2000/01/rdf-schema#comment> "Takes the basket, charges the customer and creates the order.\nRuns in every region."@en .
+<https://shop.example/ns#checkout> <http://www.w3.org/2000/01/rdf-schema#label> "Checkout"@en .
+<https://shop.example/ns#checkout> <http://www.w3.org/2000/01/rdf-schema#label> "Kasse"@de .
+<https://shop.example/ns#checkout> <https://shop.example/ns#cpuLimit> "1.5"^^<http://www.w3.org/2001/XMLSchema#decimal> .
+<https://shop.example/ns#checkout> <https://shop.example/ns#dependsOn> <https://shop.example/ns#basket> .
+<https://shop.example/ns#checkout> <https://shop.example/ns#dependsOn> <https://shop.example/ns#payments> .
+<https://shop.example/ns#checkout> <https://shop.example/ns#endpoint> _:nb8ce989f467046f8b0e4a670b383a278b1 .
+<https://shop.example/ns#checkout> <https://shop.example/ns#launched> "2024-03-01"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://shop.example/ns#checkout> <https://shop.example/ns#ownedBy> <https://shop.example/ns#paymentsTeam> .
+<https://shop.example/ns#checkout> <https://shop.example/ns#public> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://shop.example/ns#checkout> <https://shop.example/ns#regions> _:nb8ce989f467046f8b0e4a670b383a278b2 .
+<https://shop.example/ns#checkout> <https://shop.example/ns#replicas> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://shop.example/ns#checkout> <https://shop.example/ns#repository> <https://git.shop.example/checkout> .
+<https://shop.example/ns#checkout> <https://shop.example/ns#timeout> "PT30S"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://shop.example/ns#paymentsTeam> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://shop.example/ns#Team> .
+<https://shop.example/ns#paymentsTeam> <http://www.w3.org/2000/01/rdf-schema#label> "Payments team"@en .
+_:nb8ce989f467046f8b0e4a670b383a278b1 <https://shop.example/ns#method> "POST" .
+_:nb8ce989f467046f8b0e4a670b383a278b1 <https://shop.example/ns#path> "/api/checkout" .
+_:nb8ce989f467046f8b0e4a670b383a278b2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "eu-west" .
+_:nb8ce989f467046f8b0e4a670b383a278b2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:nb8ce989f467046f8b0e4a670b383a278b3 .
+_:nb8ce989f467046f8b0e4a670b383a278b3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "us-east" .
+_:nb8ce989f467046f8b0e4a670b383a278b3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:nb8ce989f467046f8b0e4a670b383a278b4 .
+_:nb8ce989f467046f8b0e4a670b383a278b4 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> "ap-northeast" .
+_:nb8ce989f467046f8b0e4a670b383a278b4 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .

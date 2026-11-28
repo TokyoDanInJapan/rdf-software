@@ -1,0 +1,10 @@
+?service	?label
+<https://shop.example/ns#basket>	"Basket"@en
+<https://shop.example/ns#catalogue>	"Catalogue"@en
+<https://shop.example/ns#checkout>	"Checkout"@en
+<https://shop.example/ns#legacyBilling>	"Legacy billing"@en
+<https://shop.example/ns#orderHistory>	"Order history"@en
+<https://shop.example/ns#payments>	"Payments"@en
+<https://shop.example/ns#recommendations>	"Recommendations"@en
+<https://shop.example/ns#search>	"Search"@en
+<https://shop.example/ns#storefront>	"Storefront"@en

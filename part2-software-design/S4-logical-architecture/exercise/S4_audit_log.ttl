@@ -1,0 +1,20 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Module S4 exercise: Security wants an audit log of every booking and every
+# code that the system issues. This file adds to the case study. Do not edit
+# the case study files. Run `python tools/check.py S4`. The case study's
+# shapes apply too, including the architecture rules.
+
+# TODO 1: Add the component hub:auditLogService: a service in the cloud layer,
+#         part of the cloud back end, owned by the security team and written
+#         in Go. It writes every booking event and every issued code to an
+#         append-only log, and takes 0.05 s for each event.
+
+# TODO 2: The booking service and the access code service send their events
+#         to the audit log.
+
+# TODO 3: The audit log runs in series on the notification path. Add it as a
+#         stage of hub:notificationChain.

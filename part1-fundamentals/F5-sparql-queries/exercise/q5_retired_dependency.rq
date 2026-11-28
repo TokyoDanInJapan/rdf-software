@@ -1,0 +1,10 @@
+PREFIX ex:   <https://shop.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Question 5: does any service in production (ex:lifecycle ex:production)
+# depend directly on a component that is retired (ex:lifecycle ex:retired)?
+# Write an ASK query.
+ASK {
+    # TODO: replace this pattern, which matches nothing
+    ?service ex:TODO ?component .
+}

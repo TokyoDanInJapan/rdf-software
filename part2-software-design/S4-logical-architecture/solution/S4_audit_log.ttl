@@ -1,0 +1,24 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Module S4 solution: an audit log service on the notification path.
+
+hub:auditLogService a ph:Component ;
+    rdfs:label "Audit log service"@en ;
+    dcterms:description "Writes every booking event and every issued code to an append-only log."@en ;
+    ph:componentKind ph:service ;
+    ph:technology "Go" ;
+    ph:ownedBy hub:securityTeam ;
+    ph:layer ph:cloud ;
+    ph:partOf hub:cloudBackend ;
+    ph:processingTime 0.05 .
+
+hub:bookingService ph:sendsEventsTo hub:auditLogService .
+hub:accessCodeService ph:sendsEventsTo hub:auditLogService .
+
+# ph:stage is a repeated property, so this file can add a stage to a chain
+# that another file defines. 20.6 s + 0.05 s = 20.65 s, still within the 60 s
+# of SR-03.
+hub:notificationChain ph:stage hub:auditLogService .

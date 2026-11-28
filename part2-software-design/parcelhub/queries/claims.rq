@@ -1,0 +1,50 @@
+PREFIX ph:      <https://parcelhub.example/ns#>
+PREFIX rdfs:    <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+# Every claim with a limit, the value that the design gives, and whether the
+# claim holds. The value comes from one of two places:
+#
+# - a triple about the subject, such as the retention of the code cache, or a
+#   value that design-values.rq writes about the system
+# - the part of a chain inside the subject: the stages that are parts of a
+#   component, such as the firmware's part of the unlock path, or every stage
+#   below a component that realises the system. A new chain therefore gives
+#   its system requirement a value without a change to design-values.rq.
+#
+# Run it through scripts/verify_design.py, which adds the design values and
+# the API availability first. On the data alone, the values that only
+# design-values.rq or the script compute are empty.
+SELECT ?requirement ?subject ?value ?kind ?limit ?holds
+WHERE {
+    ?s ph:satisfies ?r .
+    ?r dcterms:identifier ?requirement ;
+        ph:appliesTo ?s ;
+        ph:constrains ?p .
+    ?s rdfs:label ?subject .
+    VALUES (?limitProperty ?kind) {
+        (ph:maximum "at most")
+        (ph:minimum "at least")
+        (ph:requiredValue "exactly")
+    }
+    ?r ?limitProperty ?limit .
+    OPTIONAL { ?s ?p ?direct }
+    OPTIONAL {
+        SELECT ?r (SUM(?time) AS ?share)
+        WHERE {
+            ?r ph:appliesTo ?component ;
+                ph:constrains ?property .
+            ?chain ph:determines ?property ;
+                ph:aggregation ph:sum ;
+                ph:stage ?stage .
+            ?stage ph:partOf* ?top ;
+                ph:processingTime|ph:dispatchDelay ?time .
+            FILTER (?top = ?component || EXISTS { ?component ph:realizedBy ?top })
+        }
+        GROUP BY ?r
+    }
+    BIND (COALESCE(?direct, ?share) AS ?value)
+    BIND (IF(?kind = "at most", ?value <= ?limit,
+          IF(?kind = "at least", ?value >= ?limit, ?value = ?limit)) AS ?holds)
+}
+ORDER BY ?requirement

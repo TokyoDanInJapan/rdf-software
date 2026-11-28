@@ -1,0 +1,61 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ph:   <https://parcelhub.example/ns#> .
+@prefix api:  <https://parcelhub.example/api/> .
+@prefix phs:  <https://parcelhub.example/shapes#> .
+
+# The rules for the interface view (module S5).
+
+phs:InterfaceProviderShape a sh:NodeShape ;
+    sh:targetClass ph:ExternalInterface ;
+    sh:property [
+        sh:path ph:providedBy ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class ph:Component ;
+        sh:message "An external interface is provided by exactly one ph:Component." ;
+    ] ;
+    sh:or (
+        [ sh:path ph:receives ; sh:minCount 1 ]
+        [ sh:path ph:sends ; sh:minCount 1 ]
+    ) ;
+    sh:message "An external interface receives or sends at least one class of message." .
+
+# Every message that crosses an interface is a class of the API vocabulary.
+phs:MessageClassShape a sh:NodeShape ;
+    sh:targetObjectsOf ph:receives, ph:sends ;
+    sh:pattern "^https://parcelhub\\.example/api/" ;
+    sh:class rdfs:Class ;
+    sh:property [ sh:path rdfs:subClassOf ; sh:hasValue api:Message ;
+        sh:message "A message class is a subclass of api:Message." ] ;
+    sh:message "A message is a class of the API vocabulary, under api:." .
+
+# An API that ParcelHub offers has a version and a full specification.
+phs:OfferedApiShape a sh:NodeShape ;
+    sh:targetSubjectsOf ph:receives ;
+    sh:property [ sh:path ph:apiVersion ; sh:maxCount 1 ;
+        sh:message "An interface has at most one API version." ] ;
+    sh:property [ sh:path ph:specification ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+        sh:message "The specification of an interface is one document, given by its IRI." ] .
+
+phs:HttpsApiShape a sh:NodeShape ;
+    sh:targetClass ph:ExternalInterface ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "An HTTPS API that ParcelHub offers needs an API version, a specification and a JSON-LD context." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                $this ph:protocol ph:https ; ph:receives ?message .
+                FILTER NOT EXISTS {
+                    $this ph:apiVersion ?version ;
+                        ph:specification ?specification ;
+                        ph:jsonLdContext ?context .
+                }
+            }
+        """ ;
+    ] .
+
+phs: sh:declare [ sh:prefix "ph" ; sh:namespace "https://parcelhub.example/ns#"^^<http://www.w3.org/2001/XMLSchema#anyURI> ] .

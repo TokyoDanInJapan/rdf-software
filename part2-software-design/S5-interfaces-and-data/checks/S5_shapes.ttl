@@ -1,0 +1,32 @@
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix api:     <https://parcelhub.example/api/> .
+@prefix chk:     <https://parcelhub.example/checks/s5#> .
+
+# Checks for module S5. The case study's rules apply through include.txt, and
+# the messages in cases/ test your contracts.
+
+chk:MessageClassShape a sh:NodeShape ;
+    sh:targetNode api:CancellationRequest, api:CancellationResponse ;
+    sh:property [ sh:path rdf:type ; sh:hasValue rdfs:Class ; sh:message "Define the message as a class." ] ;
+    sh:property [ sh:path rdfs:subClassOf ; sh:hasValue api:Message ; sh:message "A message is a subclass of api:Message." ] .
+
+chk:CancelledShape a sh:NodeShape ;
+    sh:targetNode api:cancelled ;
+    sh:property [ sh:path rdf:type ; sh:hasValue rdf:Property ; sh:message "Define api:cancelled as a property." ] ;
+    sh:property [ sh:path rdfs:range ; sh:hasValue <http://www.w3.org/2001/XMLSchema#boolean> ;
+        sh:message "api:cancelled holds true or false: rdfs:range xsd:boolean." ] .
+
+chk:InterfaceShape a sh:NodeShape ;
+    sh:targetNode hub:carrierApiV2 ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:ExternalInterface ; sh:message "hub:carrierApiV2 is a ph:ExternalInterface." ] ;
+    sh:property [ sh:path ph:apiVersion ; sh:hasValue "2" ; sh:message "This is version \"2\" of the Carrier API." ] ;
+    sh:property [ sh:path dcterms:replaces ; sh:hasValue hub:carrierApi ; sh:message "Version 2 replaces hub:carrierApi." ] ;
+    sh:property [ sh:path ph:receives ; sh:hasValue api:CancellationRequest ; sh:message "Version 2 receives cancellation requests." ] ;
+    sh:property [ sh:path ph:receives ; sh:hasValue api:BookingRequest ; sh:message "Version 2 still receives booking requests." ] ;
+    sh:property [ sh:path ph:sends ; sh:hasValue api:CancellationResponse ; sh:message "Version 2 sends cancellation responses." ] ;
+    sh:property [ sh:path ph:sends ; sh:hasValue api:BookingResponse ; sh:message "Version 2 still sends booking responses." ] .

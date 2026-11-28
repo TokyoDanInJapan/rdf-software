@@ -1,0 +1,38 @@
+PREFIX ph:  <https://parcelhub.example/ns#>
+PREFIX hub: <https://parcelhub.example/id/>
+
+# The values that the design gives the black-box properties of ParcelHub, as
+# triples about hub:parcelHub. SPARQL 1.1 has no product aggregate, so the API
+# availability, a product over a chain, is left to the script in module S8.
+CONSTRUCT { hub:parcelHub ?property ?value }
+WHERE {
+    {
+        # A sum over a chain: the times of the stages, plus any dispatch delay.
+        SELECT ?property (SUM(?time) AS ?value)
+        WHERE {
+            ?chain ph:determines ?property ;
+                ph:aggregation ph:sum ;
+                ph:stage ?component .
+            ?component ph:processingTime|ph:dispatchDelay ?time .
+        }
+        GROUP BY ?chain ?property
+    }
+    UNION
+    {
+        # Codes expire when the service that issues them says.
+        hub:accessCodeService ph:codeExpiry ?value .
+        BIND (ph:codeValidity AS ?property)
+    }
+    UNION
+    {
+        # A locker checks codes offline for as long as its cache keeps them.
+        hub:codeCache ph:retention ?value .
+        BIND (ph:offlineAutonomy AS ?property)
+    }
+    UNION
+    {
+        # Codes are in clear text if any component keeps more than hashes.
+        BIND (EXISTS { ?store ph:storesHashesOnly false } AS ?value)
+        BIND (ph:codesStoredInClear AS ?property)
+    }
+}

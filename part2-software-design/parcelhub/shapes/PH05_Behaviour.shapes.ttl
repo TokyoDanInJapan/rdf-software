@@ -1,0 +1,239 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ph:   <https://parcelhub.example/ns#> .
+@prefix phs:  <https://parcelhub.example/shapes#> .
+
+# The rules for the behaviour view (module S6). RDF does not run the
+# behaviour, but it can find the gaps that a run would hit: states that
+# nothing reaches, states that nothing leaves, and events that a state does
+# not handle.
+
+phs: sh:declare [ sh:prefix "ph" ; sh:namespace "https://parcelhub.example/ns#"^^xsd:anyURI ] ,
+    [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] .
+
+# ===========================================================================
+# Workflows
+# ===========================================================================
+phs:WorkflowShape a sh:NodeShape ;
+    sh:targetClass ph:Workflow ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "A workflow needs an rdfs:label." ] ;
+    sh:property [ sh:path ph:firstStep ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ph:Step ;
+        sh:message "A workflow needs one ph:firstStep that is a ph:Step." ] ;
+    sh:property [ sh:path [ sh:inversePath ph:performs ] ; sh:minCount 1 ;
+        sh:message "A workflow needs a component that performs it: ph:performs." ] .
+
+# Every step can be reached from the first step of a workflow.
+phs:StepShape a sh:NodeShape ;
+    sh:targetClass ph:Step ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "A step needs an rdfs:label." ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "No workflow reaches this step from its first step." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                FILTER NOT EXISTS { ?workflow ph:firstStep/(ph:next|ph:ifTrue|ph:ifFalse)* $this }
+            }
+        """ ;
+    ] .
+
+phs:ActionShape a sh:NodeShape ;
+    sh:targetClass ph:Action ;
+    sh:property [ sh:path ph:performedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ph:Component ;
+        sh:message "An action needs one ph:performedBy that is a ph:Component." ] ;
+    sh:property [ sh:path ph:next ; sh:maxCount 1 ;
+        sh:message "An action has at most one ph:next. Use a ph:Fork for steps at the same time." ] .
+
+phs:DecisionShape a sh:NodeShape ;
+    sh:targetClass ph:Decision ;
+    sh:property [ sh:path ph:condition ; sh:minCount 1 ; sh:message "A decision needs a ph:condition." ] ;
+    sh:property [ sh:path ph:ifTrue ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A decision needs one ph:ifTrue." ] ;
+    sh:property [ sh:path ph:ifFalse ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A decision needs one ph:ifFalse." ] ;
+    sh:property [ sh:path ph:next ; sh:maxCount 0 ;
+        sh:message "A decision goes on through ph:ifTrue and ph:ifFalse, not ph:next." ] .
+
+phs:ForkShape a sh:NodeShape ;
+    sh:targetClass ph:Fork ;
+    sh:property [ sh:path ph:next ; sh:minCount 2 ; sh:message "A fork starts at least two next steps." ] .
+
+phs:JoinShape a sh:NodeShape ;
+    sh:targetClass ph:Join ;
+    sh:property [ sh:path [ sh:inversePath ph:next ] ; sh:minCount 2 ;
+        sh:message "A join waits for at least two steps, which name it with ph:next." ] ;
+    sh:property [ sh:path ph:next ; sh:maxCount 1 ; sh:message "A join has at most one ph:next." ] .
+
+# SR-05: a workflow that must work offline runs only on the locker.
+phs:OfflineWorkflowShape a sh:NodeShape ;
+    sh:targetClass ph:Workflow ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The step '{?stepName}' runs on {?name}, outside the locker, but this workflow must work offline." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?stepName ?name
+            WHERE {
+                $this ph:worksOffline true ;
+                    ph:firstStep/(ph:next|ph:ifTrue|ph:ifFalse)* ?step .
+                ?step rdfs:label ?stepName ;
+                    ph:performedBy ?component .
+                ?component rdfs:label ?name .
+                FILTER NOT EXISTS { ?component ph:layer ph:edge }
+            }
+        """ ;
+    ] .
+
+# ===========================================================================
+# State machines
+# ===========================================================================
+phs:StateMachineShape a sh:NodeShape ;
+    sh:targetClass ph:StateMachine ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "A state machine needs an rdfs:label." ] ;
+    sh:property [ sh:path ph:hasState ; sh:minCount 1 ; sh:class ph:State ;
+        sh:message "A state machine needs states, with ph:hasState, that are each a ph:State." ] ;
+    sh:property [ sh:path ph:initialState ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A state machine needs one ph:initialState." ] ;
+    sh:or (
+        [ sh:path [ sh:inversePath ph:exhibits ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath ph:region ] ; sh:minCount 1 ]
+    ) ;
+    sh:message "A state machine is exhibited by a component, or is a ph:region of a state." ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "{?state} is an initial or final state, but not one of this machine's states." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?state
+            WHERE {
+                $this ph:initialState|ph:finalState ?state .
+                FILTER NOT EXISTS { $this ph:hasState ?state }
+            }
+        """ ;
+    ] .
+
+phs:StateShape a sh:NodeShape ;
+    sh:targetClass ph:State ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "A state needs an rdfs:label." ] ;
+    sh:property [ sh:path [ sh:inversePath ph:hasState ] ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A state belongs to one state machine, which names it with ph:hasState." ] ;
+    # Reachable: the initial state, then any number of transitions.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Nothing reaches this state from the initial state of {?machineName}." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?machineName
+            WHERE {
+                ?machine ph:hasState $this ;
+                    rdfs:label ?machineName .
+                FILTER NOT EXISTS { ?machine ph:initialState/(ph:transition/ph:to)* $this }
+            }
+        """ ;
+    ] ;
+    # A dead end: the object would stay in the state for ever.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "No transition leaves this state, and it is not a final state." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                FILTER NOT EXISTS { $this ph:transition ?transition }
+                FILTER NOT EXISTS { ?machine ph:finalState $this }
+                FILTER NOT EXISTS { $this ph:region ?region }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A transition leads from this state to '{?targetName}', which belongs to another state machine." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?targetName
+            WHERE {
+                $this ph:transition/ph:to ?target .
+                ?target rdfs:label ?targetName .
+                ?machine ph:hasState $this .
+                FILTER NOT EXISTS { ?machine ph:hasState ?target }
+            }
+        """ ;
+    ] .
+
+# A transition has a target, and one trigger or one timeout.
+phs:TransitionShape a sh:NodeShape ;
+    sh:targetObjectsOf ph:transition ;
+    sh:property [ sh:path ph:to ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ph:State ;
+        sh:message "A transition needs one ph:to that is a ph:State." ] ;
+    sh:property [ sh:path ph:trigger ; sh:maxCount 1 ; sh:class ph:Event ;
+        sh:message "A transition has at most one ph:trigger, which is a ph:Event." ] ;
+    sh:property [ sh:path ph:after ; sh:maxCount 1 ; sh:minExclusive 0 ;
+        sh:message "A transition has at most one ph:after, a number of hours above 0." ] ;
+    sh:property [ sh:path ph:emits ; sh:class ph:Event ; sh:message "A transition emits a ph:Event." ] ;
+    sh:xone (
+        [ sh:path ph:trigger ; sh:minCount 1 ]
+        [ sh:path ph:after ; sh:minCount 1 ]
+    ) ;
+    sh:message "A transition needs a ph:trigger or a ph:after, but not both." .
+
+# Two timeouts on one state: the shorter one always fires first.
+phs:CompetingTimeoutShape a sh:NodeShape ;
+    sh:targetClass ph:State ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "This state has a {?short} h timeout, so its {?long} h timeout never fires." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?short ?long
+            WHERE {
+                $this ph:transition/ph:after ?short, ?long .
+                FILTER (?short < ?long)
+            }
+        """ ;
+    ] .
+
+# ===========================================================================
+# Events
+# ===========================================================================
+phs:EventShape a sh:NodeShape ;
+    sh:targetClass ph:Event ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "An event needs an rdfs:label." ] ;
+    sh:property [ sh:path ph:raisedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ph:Component ;
+        sh:message "An event needs one ph:raisedBy: the component in which it starts." ] ;
+    sh:property [ sh:path ph:receivedBy ; sh:maxCount 1 ; sh:class ph:Component ;
+        sh:message "An event goes directly to at most one component: ph:receivedBy." ] ;
+    # An unhandled event: it can arrive in a state that has no transition for it.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The state '{?stateName}' has no transition for this event, which can occur in that state." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?stateName
+            WHERE {
+                $this ph:canOccurIn ?state .
+                ?state rdfs:label ?stateName .
+                FILTER NOT EXISTS { ?state ph:transition/ph:trigger $this }
+            }
+        """ ;
+    ] ;
+    # The architecture must carry the event from its source to its receiver.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "{?fromName} sends this event to {?toName}, but in the architecture {?fromName} neither calls {?toName} nor sends events to it." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?fromName ?toName
+            WHERE {
+                $this ph:raisedBy ?from ;
+                    ph:receivedBy ?to .
+                ?from rdfs:label ?fromName .
+                ?to rdfs:label ?toName .
+                FILTER (?from != ?to)
+                FILTER NOT EXISTS { ?from ph:dependsOn|ph:calls|ph:sendsEventsTo ?to }
+            }
+        """ ;
+    ] .

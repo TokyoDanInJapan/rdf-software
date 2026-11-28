@@ -1,0 +1,13 @@
+@prefix ex:   <https://course.example/f0#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# A first graph, to check that the tools work.
+
+ex:greeter a ex:Service ;
+    rdfs:label "Greeter" ;
+    ex:greeting "Hello, RDF" ;
+    ex:replicas 1 ;
+    ex:ownedBy ex:platformTeam .
+
+ex:platformTeam a ex:Team ;
+    rdfs:label "Platform team" .

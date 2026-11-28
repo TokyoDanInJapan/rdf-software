@@ -1,0 +1,141 @@
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix phs:     <https://parcelhub.example/shapes#> .
+
+# The rules for the verification view (module S8). They check the trace
+# chain: every requirement has a claim and a way to check it, and every test
+# case checks a requirement on the thing that it exercises. Whether the
+# design meets each limit is a calculation, which
+# parcelhub/scripts/verify_design.py makes.
+
+phs: sh:declare [ sh:prefix "ph" ; sh:namespace "https://parcelhub.example/ns#"^^xsd:anyURI ] ,
+    [ sh:prefix "dcterms" ; sh:namespace "http://purl.org/dc/terms/"^^xsd:anyURI ] ,
+    [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] .
+
+# ===========================================================================
+# Software requirements
+# ===========================================================================
+phs:SoftwareRequirementShape a sh:NodeShape ;
+    sh:targetClass ph:SoftwareRequirement ;
+    sh:property [ sh:path dcterms:identifier ; sh:pattern "^SWR-[0-9]{2}$" ;
+        sh:message "A software requirement has an identifier such as SWR-02." ] ;
+    sh:property [ sh:path ph:appliesTo ; sh:class ph:Component ;
+        sh:message "A software requirement applies to a ph:Component." ] ;
+    sh:property [ sh:path ph:decomposes ; sh:minCount 1 ; sh:class ph:SystemRequirement ;
+        sh:message "A software requirement decomposes a ph:SystemRequirement. If it decomposes none, ask why it exists." ] ;
+    sh:property [ sh:path ph:statement ; sh:pattern "\\bshall\\b" ;
+        sh:message "Write a software requirement with the word shall." ] .
+
+# ===========================================================================
+# Claims, and a way to check each one
+# ===========================================================================
+
+# Every system and software requirement has a claim.
+phs:ClaimedShape a sh:NodeShape ;
+    sh:targetClass ph:SystemRequirement, ph:SoftwareRequirement ;
+    sh:property [ sh:path [ sh:inversePath ph:satisfies ] ; sh:minCount 1 ;
+        sh:message "Nothing claims to satisfy this requirement: add ph:satisfies to its subject." ] .
+
+# A claim is made by the subject of the requirement.
+phs:ClaimShape a sh:NodeShape ;
+    sh:targetSubjectsOf ph:satisfies ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "This element claims to satisfy {?id}, but {?id} applies to {?subjectName}." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?id ?subjectName
+            WHERE {
+                $this ph:satisfies ?requirement .
+                ?requirement dcterms:identifier ?id ;
+                    ph:appliesTo ?subject .
+                ?subject rdfs:label ?subjectName .
+                FILTER (?subject != $this)
+            }
+        """ ;
+    ] .
+
+# A limit can be checked against the design. A requirement without one needs
+# a test case.
+phs:CheckableShape a sh:NodeShape ;
+    sh:targetClass ph:SystemRequirement, ph:SoftwareRequirement ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "This requirement has no limit to check against the design, and no test case verifies it." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                FILTER NOT EXISTS { $this ph:maximum|ph:minimum|ph:requiredValue ?limit }
+                FILTER NOT EXISTS { ?test ph:verifies $this }
+            }
+        """ ;
+    ] .
+
+# ===========================================================================
+# Test cases
+# ===========================================================================
+phs:TestCaseShape a sh:NodeShape ;
+    sh:targetClass ph:TestCase ;
+    sh:property [ sh:path dcterms:identifier ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^TC-[0-9]{2}$" ;
+        sh:message "A test case needs one identifier, such as TC-04." ] ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "A test case needs an rdfs:label." ] ;
+    sh:property [ sh:path ph:verifies ; sh:minCount 1 ; sh:class ph:Requirement ;
+        sh:message "A test case verifies at least one ph:Requirement. A test with no objective proves nothing." ] ;
+    sh:property [ sh:path ph:exercises ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A test case exercises one system or component." ] ;
+    sh:property [ sh:path ph:method ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:qualifiedValueShape [ sh:path skos:inScheme ; sh:hasValue ph:VerificationMethods ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:message "A test case needs one ph:method from ph:VerificationMethods." ] ;
+    sh:property [ sh:path ph:procedure ; sh:minCount 1 ; sh:message "A test case needs a ph:procedure." ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The IRI of this test case does not match its identifier {?id}." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?id
+            WHERE {
+                $this dcterms:identifier ?id .
+                FILTER (STR($this) != CONCAT("https://parcelhub.example/id/", STR(?id)))
+            }
+        """ ;
+    ] ;
+    # The test must run against what the requirement is about. A test of the
+    # firmware verifies a firmware requirement, which traces up to the system.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "This test case verifies {?id}, which applies to {?subjectName}, but it exercises {?exercisedName}." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?id ?subjectName ?exercisedName
+            WHERE {
+                $this ph:verifies ?requirement ;
+                    ph:exercises ?exercised .
+                ?requirement dcterms:identifier ?id ;
+                    ph:appliesTo ?subject .
+                ?subject rdfs:label ?subjectName .
+                ?exercised rdfs:label ?exercisedName .
+                FILTER (?subject != ?exercised)
+            }
+        """ ;
+    ] .
+
+# A test run used one test case and has a verdict.
+phs:TestRunShape a sh:NodeShape ;
+    sh:targetSubjectsOf ph:verdict ;
+    sh:property [ sh:path prov:used ; sh:minCount 1 ;
+        sh:qualifiedValueShape [ sh:class ph:TestCase ] ; sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ;
+        sh:message "A test run used one ph:TestCase: prov:used." ] ;
+    sh:property [ sh:path ph:verdict ; sh:maxCount 1 ;
+        sh:qualifiedValueShape [ sh:path skos:inScheme ; sh:hasValue ph:Verdicts ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:message "A test run has one ph:verdict from ph:Verdicts." ] ;
+    sh:property [ sh:path prov:endedAtTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+        sh:message "A test run has one prov:endedAtTime, an xsd:dateTime." ] .

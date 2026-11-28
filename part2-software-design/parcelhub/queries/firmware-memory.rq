@@ -1,0 +1,9 @@
+PREFIX ph:  <https://parcelhub.example/ns#>
+PREFIX hub: <https://parcelhub.example/id/>
+
+# The memory that the locker firmware needs: the sum of its parts, in MiB.
+SELECT (SUM(?mib) AS ?total) (COUNT(?part) AS ?parts)
+WHERE {
+    ?part ph:partOf hub:lockerFirmware ;
+        ph:memoryFootprint ?mib .
+}

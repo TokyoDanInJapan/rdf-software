@@ -1,0 +1,20 @@
+PREFIX ph:   <https://parcelhub.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# The transition table of every state machine: the table that the SysML v2
+# course writes by hand in a doc comment. A transition fires on an event or
+# after a time in the state, and it can emit an event.
+SELECT ?machine ?from ?on ?emits ?to
+WHERE {
+    ?m ph:hasState ?source ;
+        rdfs:label ?machine .
+    ?source rdfs:label ?from ;
+        ph:transition ?t .
+    ?t ph:to/rdfs:label ?to .
+    OPTIONAL { ?t ph:trigger/rdfs:label ?event }
+    OPTIONAL { ?t ph:after ?hours }
+    OPTIONAL { ?t ph:emits/rdfs:label ?emitted }
+    BIND (COALESCE(?event, CONCAT("after ", STR(?hours), " h")) AS ?on)
+    BIND (COALESCE(?emitted, "") AS ?emits)
+}
+ORDER BY ?machine ?from ?on

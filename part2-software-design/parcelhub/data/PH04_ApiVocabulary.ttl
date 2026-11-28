@@ -1,0 +1,125 @@
+@prefix api:     <https://parcelhub.example/api/> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# The ParcelHub API vocabulary (module S5): the messages that cross the
+# external interfaces, and their fields. It is published with the APIs, in a
+# namespace of its own, so that it can change with the API versions and not
+# with the design. The JSON-LD contexts in parcelhub/api/ map JSON keys to
+# these terms, and shapes/PH04_Messages.shapes.ttl holds the message contracts.
+
+<https://parcelhub.example/api/> dcterms:title "ParcelHub API vocabulary"@en ;
+    dcterms:hasVersion "1" .
+
+# ===========================================================================
+# Messages
+# ===========================================================================
+api:Message a rdfs:Class ;
+    rdfs:label "message"@en ;
+    rdfs:comment "Data that crosses an external interface of ParcelHub."@en .
+
+api:BookingRequest a rdfs:Class ;
+    rdfs:subClassOf api:Message ;
+    rdfs:label "booking request"@en ;
+    rdfs:comment "A courier company asks for a compartment for one parcel."@en .
+
+api:BookingResponse a rdfs:Class ;
+    rdfs:subClassOf api:Message ;
+    rdfs:label "booking response"@en ;
+    rdfs:comment "ParcelHub accepts or rejects a booking request. An accepted booking names the locker and the compartment."@en .
+
+api:ParcelQuery a rdfs:Class ;
+    rdfs:subClassOf api:Message ;
+    rdfs:label "parcel query"@en ;
+    rdfs:comment "The recipient app asks for the parcels that are waiting for a phone number."@en .
+
+api:ParcelInfo a rdfs:Class ;
+    rdfs:subClassOf api:Message ;
+    rdfs:label "parcel information"@en ;
+    rdfs:comment "One parcel that is waiting for the recipient, with its locker and pickup code."@en .
+
+api:Notification a rdfs:Class ;
+    rdfs:subClassOf api:Message ;
+    rdfs:label "notification"@en ;
+    rdfs:comment "An SMS that the messaging provider delivers to a recipient."@en .
+
+api:CodeEntered a rdfs:Class ;
+    rdfs:subClassOf api:Message ;
+    rdfs:label "code entered"@en ;
+    rdfs:comment "A courier or a recipient has entered a code on the touchscreen."@en .
+
+api:ScreenMessage a rdfs:Class ;
+    rdfs:subClassOf api:Message ;
+    rdfs:label "screen message"@en ;
+    rdfs:comment "Text that the touchscreen shows to the person at the locker."@en .
+
+# ===========================================================================
+# Fields. Each field is defined once, for every message that uses it.
+# ===========================================================================
+api:parcelId a rdf:Property ;
+    rdfs:label "parcel ID"@en ;
+    rdfs:comment "The courier company's identifier for the parcel."@en ;
+    rdfs:domain api:Message ;
+    rdfs:range xsd:string .
+
+api:size a rdf:Property ;
+    rdfs:label "size"@en ;
+    rdfs:comment "The compartment size that the parcel needs: small, medium or large."@en ;
+    rdfs:domain api:Message ;
+    rdfs:range xsd:string .
+
+api:recipientPhone a rdf:Property ;
+    rdfs:label "recipient phone"@en ;
+    rdfs:comment "The recipient's mobile number, in international form, such as +81312345678."@en ;
+    rdfs:domain api:Message ;
+    rdfs:range xsd:string .
+
+api:preferredLockerId a rdf:Property ;
+    rdfs:label "preferred locker ID"@en ;
+    rdfs:comment "The locker that the courier company would like, if it has a free compartment."@en ;
+    rdfs:domain api:Message ;
+    rdfs:range xsd:string .
+
+api:bookingId a rdf:Property ;
+    rdfs:label "booking ID"@en ;
+    rdfs:comment "ParcelHub's identifier for the booking."@en ;
+    rdfs:domain api:Message ;
+    rdfs:range xsd:string .
+
+api:accepted a rdf:Property ;
+    rdfs:label "accepted"@en ;
+    rdfs:comment "True if ParcelHub has reserved a compartment for the booking."@en ;
+    rdfs:domain api:Message ;
+    rdfs:range xsd:boolean .
+
+api:lockerId a rdf:Property ;
+    rdfs:label "locker ID"@en ;
+    rdfs:comment "The identifier of a locker."@en ;
+    rdfs:domain api:Message ;
+    rdfs:range xsd:string .
+
+api:compartmentNumber a rdf:Property ;
+    rdfs:label "compartment number"@en ;
+    rdfs:comment "The number of a compartment in its locker, from 1."@en ;
+    rdfs:domain api:Message ;
+    rdfs:range xsd:integer .
+
+api:pickupCode a rdf:Property ;
+    rdfs:label "pickup code"@en ;
+    rdfs:comment "The six-digit code that opens the compartment. ParcelHub sends it to the recipient and stores only its hash."@en ;
+    rdfs:domain api:Message ;
+    rdfs:range xsd:string .
+
+api:code a rdf:Property ;
+    rdfs:label "code"@en ;
+    rdfs:comment "The digits that the person entered on the touchscreen."@en ;
+    rdfs:domain api:Message ;
+    rdfs:range xsd:string .
+
+api:text a rdf:Property ;
+    rdfs:label "text"@en ;
+    rdfs:comment "Text for a person to read."@en ;
+    rdfs:domain api:Message ;
+    rdfs:range xsd:string .

@@ -1,0 +1,27 @@
+@prefix ex:   <https://shop.example/ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Module F2 example: the checkout service from F1, written with Turtle's
+# shorthands. examples/F2_service.nt holds the same graph as N-Triples.
+
+ex:checkout a ex:Service ;
+    rdfs:label "Checkout"@en, "Kasse"@de ;
+    rdfs:comment """Takes the basket, charges the customer and creates the order.
+Runs in every region."""@en ;
+    ex:replicas 3 ;
+    ex:cpuLimit 1.5 ;
+    ex:public true ;
+    ex:timeout "PT30S"^^xsd:duration ;
+    ex:launched "2024-03-01"^^xsd:date ;
+    ex:ownedBy ex:paymentsTeam ;
+    ex:dependsOn ex:payments, ex:basket ;
+    ex:repository <https://git.shop.example/checkout> ;
+    ex:endpoint [
+        ex:path "/api/checkout" ;
+        ex:method "POST"
+    ] ;
+    ex:regions ( "eu-west" "us-east" "ap-northeast" ) .
+
+ex:paymentsTeam a ex:Team ;
+    rdfs:label "Payments team"@en .

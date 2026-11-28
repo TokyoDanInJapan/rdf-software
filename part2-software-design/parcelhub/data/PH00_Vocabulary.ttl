@@ -1,0 +1,833 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix unit:    <http://qudt.org/vocab/unit/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+
+# The ParcelHub vocabulary. Every term that the ParcelHub graph uses is defined
+# here, in one section for each view. Module S1 explains the foundation, and
+# each later module adds the section for its view.
+
+<https://parcelhub.example/ns> dcterms:title "ParcelHub vocabulary"@en ;
+    dcterms:description "Terms that describe the ParcelHub parcel locker network: its context, requirements, components, interfaces, behaviour, deployment and verification."@en .
+
+# ===========================================================================
+# Foundation (module S1)
+# ===========================================================================
+
+# ---------------------------------------------------------------------------
+# Classes
+# ---------------------------------------------------------------------------
+ph:System a rdfs:Class ;
+    rdfs:label "system"@en ;
+    rdfs:comment "The system of interest, seen from outside: what it must do and how well, not how it is built."@en .
+
+ph:Component a rdfs:Class ;
+    rdfs:label "component"@en ;
+    rdfs:comment "A part of the system that a team builds, deploys or runs, such as a firmware module, a service or a data store."@en .
+
+ph:Team a rdfs:Class ;
+    rdfs:label "team"@en ;
+    rdfs:comment "A group of people that owns components."@en .
+
+ph:ExecutionPlatform a rdfs:Class ;
+    rdfs:label "execution platform"@en ;
+    rdfs:comment "Hardware or infrastructure that runs software, such as an embedded board or a container cluster."@en .
+
+# ---------------------------------------------------------------------------
+# Properties
+# ---------------------------------------------------------------------------
+ph:ownedBy a rdf:Property ;
+    rdfs:label "owned by"@en ;
+    rdfs:comment "The team that is responsible for the component."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range ph:Team .
+
+ph:componentKind a rdf:Property ;
+    rdfs:label "component kind"@en ;
+    rdfs:comment "What kind of component this is, from the ph:ComponentKinds scheme."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range skos:Concept .
+
+ph:technology a rdf:Property ;
+    rdfs:label "technology"@en ;
+    rdfs:comment "The main language, framework or product that the component is built with."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range xsd:string .
+
+# Quantities. The unit is part of the property, so each value is a plain
+# number that SPARQL can add up. qudt:hasUnit records the unit for tools and
+# readers.
+ph:processingTime a rdf:Property ;
+    rdfs:label "processing time"@en ;
+    rdfs:comment "The time that the component takes to handle one request, in seconds."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range xsd:decimal ;
+    qudt:hasUnit unit:SEC .
+
+ph:memoryFootprint a rdf:Property ;
+    rdfs:label "memory footprint"@en ;
+    rdfs:comment "The memory that one running instance of the component uses, in mebibytes."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range xsd:integer ;
+    qudt:hasUnit unit:MebiBYTE .
+
+ph:memory a rdf:Property ;
+    rdfs:label "memory"@en ;
+    rdfs:comment "The memory that the platform has, in mebibytes."@en ;
+    rdfs:domain ph:ExecutionPlatform ;
+    rdfs:range xsd:integer ;
+    qudt:hasUnit unit:MebiBYTE .
+
+ph:cpuCores a rdf:Property ;
+    rdfs:label "CPU cores"@en ;
+    rdfs:comment "The number of processor cores that the platform has."@en ;
+    rdfs:domain ph:ExecutionPlatform ;
+    rdfs:range xsd:integer .
+
+# ---------------------------------------------------------------------------
+# Controlled lists
+# ---------------------------------------------------------------------------
+ph:ComponentKinds a skos:ConceptScheme ;
+    skos:prefLabel "component kinds"@en .
+
+ph:firmware a skos:Concept ; skos:inScheme ph:ComponentKinds ; skos:prefLabel "firmware"@en .
+ph:service a skos:Concept ; skos:inScheme ph:ComponentKinds ; skos:prefLabel "service"@en .
+ph:gateway a skos:Concept ; skos:inScheme ph:ComponentKinds ; skos:prefLabel "gateway"@en .
+ph:mobileApp a skos:Concept ; skos:inScheme ph:ComponentKinds ; skos:prefLabel "mobile app"@en .
+ph:webApp a skos:Concept ; skos:inScheme ph:ComponentKinds ; skos:prefLabel "web app"@en .
+ph:dataStore a skos:Concept ; skos:inScheme ph:ComponentKinds ; skos:prefLabel "data store"@en .
+
+ph:Protocols a skos:ConceptScheme ;
+    skos:prefLabel "protocols"@en .
+
+ph:https a skos:Concept ; skos:inScheme ph:Protocols ; skos:prefLabel "HTTPS"@en .
+ph:mqtt a skos:Concept ; skos:inScheme ph:Protocols ; skos:prefLabel "MQTT over TLS"@en .
+ph:ble a skos:Concept ; skos:inScheme ph:Protocols ; skos:prefLabel "Bluetooth Low Energy"@en .
+ph:inProcess a skos:Concept ; skos:inScheme ph:Protocols ; skos:prefLabel "in-process call"@en .
+ph:gpio a skos:Concept ; skos:inScheme ph:Protocols ; skos:prefLabel "GPIO"@en .
+
+# ===========================================================================
+# Context (module S2)
+# ===========================================================================
+
+# ---------------------------------------------------------------------------
+# Classes
+# ---------------------------------------------------------------------------
+ph:Actor a rdfs:Class ;
+    rdfs:label "actor"@en ;
+    rdfs:comment "A person or an external system that interacts with the system of interest."@en .
+
+ph:PersonRole a rdfs:Class ;
+    rdfs:subClassOf ph:Actor ;
+    rdfs:label "person role"@en ;
+    rdfs:comment "A role that people play when they interact with the system, such as courier or recipient."@en .
+
+ph:ExternalSystem a rdfs:Class ;
+    rdfs:subClassOf ph:Actor ;
+    rdfs:label "external system"@en ;
+    rdfs:comment "A system outside the system of interest that exchanges data with it."@en .
+
+ph:ExternalInterface a rdfs:Class ;
+    rdfs:label "external interface"@en ;
+    rdfs:comment "A point on the boundary of the system of interest through which actors interact with it."@en .
+
+ph:UseCase a rdfs:Class ;
+    rdfs:label "use case"@en ;
+    rdfs:comment "A goal that an actor achieves with the system, described from the actor's point of view."@en .
+
+# ---------------------------------------------------------------------------
+# Properties
+# ---------------------------------------------------------------------------
+ph:hasInterface a rdf:Property ;
+    rdfs:label "has interface"@en ;
+    rdfs:comment "An external interface on the boundary of the system."@en ;
+    rdfs:domain ph:System ;
+    rdfs:range ph:ExternalInterface .
+
+ph:protocol a rdf:Property ;
+    rdfs:label "protocol"@en ;
+    rdfs:comment "The protocol that the interface uses, from the ph:Protocols scheme."@en ;
+    rdfs:domain ph:ExternalInterface ;
+    rdfs:range skos:Concept .
+
+ph:connectsThrough a rdf:Property ;
+    rdfs:label "connects through"@en ;
+    rdfs:comment "An external interface through which the actor interacts with the system."@en ;
+    rdfs:domain ph:Actor ;
+    rdfs:range ph:ExternalInterface .
+
+ph:subject a rdf:Property ;
+    rdfs:label "subject"@en ;
+    rdfs:comment "The system that the use case is about."@en ;
+    rdfs:domain ph:UseCase ;
+    rdfs:range ph:System .
+
+ph:actor a rdf:Property ;
+    rdfs:label "actor"@en ;
+    rdfs:comment "An actor that takes part in the use case."@en ;
+    rdfs:domain ph:UseCase ;
+    rdfs:range ph:Actor .
+
+ph:objective a rdf:Property ;
+    rdfs:label "objective"@en ;
+    rdfs:comment "What is true when the use case has succeeded."@en ;
+    rdfs:domain ph:UseCase ;
+    rdfs:range rdf:langString .
+
+ph:includes a rdf:Property ;
+    rdfs:label "includes"@en ;
+    rdfs:comment "Another use case that this use case always performs as one of its steps."@en ;
+    rdfs:domain ph:UseCase ;
+    rdfs:range ph:UseCase .
+
+ph:steps a rdf:Property ;
+    rdfs:label "steps"@en ;
+    rdfs:comment "The main steps of the use case, in order, as a list of short descriptions."@en ;
+    rdfs:domain ph:UseCase ;
+    rdfs:range rdf:List .
+
+# ---------------------------------------------------------------------------
+# Measurable properties of the system as a black box. The requirements in
+# PH02 constrain them, and the design in PH03 gives them values.
+# ---------------------------------------------------------------------------
+ph:doorOpenLatency a rdf:Property ;
+    rdfs:label "door open latency"@en ;
+    rdfs:comment "The time from a valid code on the touchscreen to an open door, in seconds."@en ;
+    rdfs:domain ph:System ;
+    rdfs:range xsd:decimal ;
+    qudt:hasUnit unit:SEC .
+
+ph:notificationDelay a rdf:Property ;
+    rdfs:label "notification delay"@en ;
+    rdfs:comment "The time from a closed door after a deposit to the recipient's notification, in seconds."@en ;
+    rdfs:domain ph:System ;
+    rdfs:range xsd:decimal ;
+    qudt:hasUnit unit:SEC .
+
+ph:codeValidity a rdf:Property ;
+    rdfs:label "code validity"@en ;
+    rdfs:comment "How long a pickup code stays valid after the deposit, in hours."@en ;
+    rdfs:domain ph:System ;
+    rdfs:range xsd:decimal ;
+    qudt:hasUnit unit:HR .
+
+ph:offlineAutonomy a rdf:Property ;
+    rdfs:label "offline autonomy"@en ;
+    rdfs:comment "How long a locker keeps accepting valid codes without a network connection, in hours."@en ;
+    rdfs:domain ph:System ;
+    rdfs:range xsd:decimal ;
+    qudt:hasUnit unit:HR .
+
+ph:apiAvailability a rdf:Property ;
+    rdfs:label "API availability"@en ;
+    rdfs:comment "The fraction of time, from 0 to 1, in which the carrier and recipient APIs answer requests."@en ;
+    rdfs:domain ph:System ;
+    rdfs:range xsd:decimal .
+
+ph:codesStoredInClear a rdf:Property ;
+    rdfs:label "codes stored in clear"@en ;
+    rdfs:comment "True if any part of the system stores pickup codes as clear text."@en ;
+    rdfs:domain ph:System ;
+    rdfs:range xsd:boolean .
+
+# ===========================================================================
+# Requirements (module S3)
+# ===========================================================================
+
+# ---------------------------------------------------------------------------
+# Classes
+# ---------------------------------------------------------------------------
+ph:Requirement a rdfs:Class ;
+    rdfs:label "requirement"@en ;
+    rdfs:comment "A statement of what is needed or required, with an identifier and a subject."@en .
+
+ph:StakeholderNeed a rdfs:Class ;
+    rdfs:subClassOf ph:Requirement ;
+    rdfs:label "stakeholder need"@en ;
+    rdfs:comment "What a user or the business needs, in their own words."@en .
+
+ph:SystemRequirement a rdfs:Class ;
+    rdfs:subClassOf ph:Requirement ;
+    rdfs:label "system requirement"@en ;
+    rdfs:comment "What the system, as a black box, shall do or how well, derived from stakeholder needs."@en .
+
+# ---------------------------------------------------------------------------
+# Properties. Requirements use ph:appliesTo, not ph:subject: the domain of
+# ph:subject is ph:UseCase, so RDFS would infer that every requirement is a use
+# case.
+# ---------------------------------------------------------------------------
+ph:statement a rdf:Property ;
+    rdfs:label "statement"@en ;
+    rdfs:comment "The text of the requirement. A system requirement uses the word shall."@en ;
+    rdfs:domain ph:Requirement ;
+    rdfs:range rdf:langString .
+
+ph:appliesTo a rdf:Property ;
+    rdfs:label "applies to"@en ;
+    rdfs:comment "The system that the requirement is about."@en ;
+    rdfs:domain ph:Requirement ;
+    rdfs:range ph:System .
+
+ph:stakeholder a rdf:Property ;
+    rdfs:label "stakeholder"@en ;
+    rdfs:comment "An actor who has the need."@en ;
+    rdfs:domain ph:StakeholderNeed ;
+    rdfs:range ph:Actor .
+
+ph:derivedFrom a rdf:Property ;
+    rdfs:label "derived from"@en ;
+    rdfs:comment "A stakeholder need that the system requirement helps to meet."@en ;
+    rdfs:domain ph:SystemRequirement ;
+    rdfs:range ph:StakeholderNeed .
+
+# A measurable requirement names the measurable property of the system that it
+# constrains, and gives one limit. The limit is in the unit of that property.
+ph:constrains a rdf:Property ;
+    rdfs:label "constrains"@en ;
+    rdfs:comment "The measurable property of the system, such as ph:doorOpenLatency, that the requirement limits."@en ;
+    rdfs:domain ph:Requirement ;
+    rdfs:range rdf:Property .
+
+ph:maximum a rdf:Property ;
+    rdfs:label "maximum"@en ;
+    rdfs:comment "The largest value that the constrained property may have, in the unit of that property."@en ;
+    rdfs:domain ph:Requirement ;
+    rdfs:range xsd:decimal .
+
+ph:minimum a rdf:Property ;
+    rdfs:label "minimum"@en ;
+    rdfs:comment "The smallest value that the constrained property may have, in the unit of that property."@en ;
+    rdfs:domain ph:Requirement ;
+    rdfs:range xsd:decimal .
+
+ph:requiredValue a rdf:Property ;
+    rdfs:label "required value"@en ;
+    rdfs:comment "The exact value that the constrained property must have, such as false for a flag."@en ;
+    rdfs:domain ph:Requirement ;
+    rdfs:range rdfs:Literal .
+
+# ===========================================================================
+# Logical architecture (module S4)
+# ===========================================================================
+
+ph:subsystem a skos:Concept ; skos:inScheme ph:ComponentKinds ; skos:prefLabel "subsystem"@en .
+
+ph:Layers a skos:ConceptScheme ;
+    skos:prefLabel "layers"@en .
+
+ph:edge a skos:Concept ; skos:inScheme ph:Layers ; skos:prefLabel "edge, in the locker"@en .
+ph:cloud a skos:Concept ; skos:inScheme ph:Layers ; skos:prefLabel "cloud"@en .
+ph:client a skos:Concept ; skos:inScheme ph:Layers ; skos:prefLabel "client applications"@en .
+
+ph:Aggregations a skos:ConceptScheme ;
+    skos:prefLabel "aggregations"@en .
+
+ph:sum a skos:Concept ; skos:inScheme ph:Aggregations ;
+    skos:prefLabel "sum"@en ;
+    skos:definition "The values of the stages add up, as times do on a path."@en .
+ph:product a skos:Concept ; skos:inScheme ph:Aggregations ;
+    skos:prefLabel "product"@en ;
+    skos:definition "The values of the stages multiply, as availabilities do in a chain of services."@en .
+
+# ---------------------------------------------------------------------------
+# Structure
+# ---------------------------------------------------------------------------
+ph:layer a rdf:Property ;
+    rdfs:label "layer"@en ;
+    rdfs:comment "Where the component runs, from the ph:Layers scheme."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range skos:Concept .
+
+ph:partOf a rdf:Property ;
+    rdfs:label "part of"@en ;
+    rdfs:comment "The larger component that contains this component."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range ph:Component .
+
+ph:realizedBy a rdf:Property ;
+    rdfs:label "realized by"@en ;
+    rdfs:comment "A top-level component of the design that realises the system as a black box."@en ;
+    rdfs:domain ph:System ;
+    rdfs:range ph:Component .
+
+# ---------------------------------------------------------------------------
+# Dependencies. A query for every dependency follows all three properties,
+# because the graph runs no inference: ph:dependsOn|ph:calls|ph:sendsEventsTo.
+# ---------------------------------------------------------------------------
+ph:dependsOn a rdf:Property ;
+    rdfs:label "depends on"@en ;
+    rdfs:comment "The component cannot do its work without the other component."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range ph:Component .
+
+ph:calls a rdf:Property ;
+    rdfs:subPropertyOf ph:dependsOn ;
+    rdfs:label "calls"@en ;
+    rdfs:comment "The component sends requests to the other component and waits for the answer."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range ph:Component .
+
+ph:sendsEventsTo a rdf:Property ;
+    rdfs:subPropertyOf ph:dependsOn ;
+    rdfs:label "sends events to"@en ;
+    rdfs:comment "The component publishes events that the other component receives, without waiting for an answer."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range ph:Component .
+
+# ---------------------------------------------------------------------------
+# Design values
+# ---------------------------------------------------------------------------
+ph:availability a rdf:Property ;
+    rdfs:label "availability"@en ;
+    rdfs:comment "The fraction of time, from 0 to 1, in which the component answers requests."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range xsd:decimal .
+
+ph:dispatchDelay a rdf:Property ;
+    rdfs:label "dispatch delay"@en ;
+    rdfs:comment "The time that an external provider takes to deliver what the component hands over, in seconds."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range xsd:decimal ;
+    qudt:hasUnit unit:SEC .
+
+ph:retention a rdf:Property ;
+    rdfs:label "retention"@en ;
+    rdfs:comment "How long the data store keeps an entry, in hours."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range xsd:decimal ;
+    qudt:hasUnit unit:HR .
+
+ph:codeExpiry a rdf:Property ;
+    rdfs:label "code expiry"@en ;
+    rdfs:comment "How long a pickup code that the component issues stays valid, in hours."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range xsd:decimal ;
+    qudt:hasUnit unit:HR .
+
+ph:storesHashesOnly a rdf:Property ;
+    rdfs:label "stores hashes only"@en ;
+    rdfs:comment "True if the component keeps only hashes of pickup codes, never the codes themselves."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range xsd:boolean .
+
+# ---------------------------------------------------------------------------
+# Chains: the components that one request or event passes through. A query
+# adds up, or multiplies, the values of the stages to give a black-box
+# property. ph:stage is a repeated property, not a list, so that another file
+# can add a stage to a chain.
+# ---------------------------------------------------------------------------
+ph:Chain a rdfs:Class ;
+    rdfs:label "chain"@en ;
+    rdfs:comment "The components that one request or event passes through, whose values combine into a property of the system."@en .
+
+ph:stage a rdf:Property ;
+    rdfs:label "stage"@en ;
+    rdfs:comment "A component that the request or event passes through."@en ;
+    rdfs:domain ph:Chain ;
+    rdfs:range ph:Component .
+
+ph:determines a rdf:Property ;
+    rdfs:label "determines"@en ;
+    rdfs:comment "The measurable property of the system that the chain gives a value."@en ;
+    rdfs:domain ph:Chain ;
+    rdfs:range rdf:Property .
+
+ph:aggregation a rdf:Property ;
+    rdfs:label "aggregation"@en ;
+    rdfs:comment "How the values of the stages combine, from the ph:Aggregations scheme."@en ;
+    rdfs:domain ph:Chain ;
+    rdfs:range skos:Concept .
+
+# Module S6 uses ph:worksOffline for workflows too, so its domain is any
+# resource. Two domains would mean that a subject is both a chain and a
+# workflow.
+ph:worksOffline a rdf:Property ;
+    rdfs:label "works offline"@en ;
+    rdfs:comment "True if every stage of the chain, or every step of the workflow, must work without the cloud."@en ;
+    rdfs:domain rdfs:Resource ;
+    rdfs:range xsd:boolean .
+
+# ===========================================================================
+# Interfaces and data (module S5). The messages themselves are classes in the
+# published API vocabulary, PH04_ApiVocabulary.ttl, under api:.
+# ===========================================================================
+ph:providedBy a rdf:Property ;
+    rdfs:label "provided by"@en ;
+    rdfs:comment "The component that implements the external interface."@en ;
+    rdfs:domain ph:ExternalInterface ;
+    rdfs:range ph:Component .
+
+ph:receives a rdf:Property ;
+    rdfs:label "receives"@en ;
+    rdfs:comment "A class of message that the system receives through the interface."@en ;
+    rdfs:domain ph:ExternalInterface ;
+    rdfs:range rdfs:Class .
+
+ph:sends a rdf:Property ;
+    rdfs:label "sends"@en ;
+    rdfs:comment "A class of message that the system sends through the interface."@en ;
+    rdfs:domain ph:ExternalInterface ;
+    rdfs:range rdfs:Class .
+
+ph:apiVersion a rdf:Property ;
+    rdfs:label "API version"@en ;
+    rdfs:comment "The major version of the API that the interface offers, such as 1."@en ;
+    rdfs:domain ph:ExternalInterface ;
+    rdfs:range xsd:string .
+
+ph:specification a rdf:Property ;
+    rdfs:label "specification"@en ;
+    rdfs:comment "The document that specifies the interface in full, such as an OpenAPI file."@en ;
+    rdfs:domain ph:ExternalInterface ;
+    rdfs:range rdfs:Resource .
+
+ph:jsonLdContext a rdf:Property ;
+    rdfs:label "JSON-LD context"@en ;
+    rdfs:comment "The JSON-LD context that turns the interface's JSON messages into triples."@en ;
+    rdfs:domain ph:ExternalInterface ;
+    rdfs:range rdfs:Resource .
+
+# ===========================================================================
+# Behaviour (module S6). RDF does not run behaviour. These terms describe it,
+# so that queries and shapes can check it before anyone writes the code.
+# ===========================================================================
+
+# ---------------------------------------------------------------------------
+# Workflows: steps in order, with decisions, forks and joins
+# ---------------------------------------------------------------------------
+ph:Workflow a rdfs:Class ;
+    rdfs:label "workflow"@en ;
+    rdfs:comment "A sequence of steps that a component carries out from start to end, such as the handling of one entered code."@en .
+
+ph:Step a rdfs:Class ;
+    rdfs:label "step"@en ;
+    rdfs:comment "One step of a workflow. A step with no next step ends the workflow."@en .
+
+ph:Action a rdfs:Class ;
+    rdfs:subClassOf ph:Step ;
+    rdfs:label "action"@en ;
+    rdfs:comment "A step that does work, performed by one component."@en .
+
+ph:Decision a rdfs:Class ;
+    rdfs:subClassOf ph:Step ;
+    rdfs:label "decision"@en ;
+    rdfs:comment "A step that chooses the next step from a condition."@en .
+
+ph:Fork a rdfs:Class ;
+    rdfs:subClassOf ph:Step ;
+    rdfs:label "fork"@en ;
+    rdfs:comment "A step that starts two or more next steps at the same time."@en .
+
+ph:Join a rdfs:Class ;
+    rdfs:subClassOf ph:Step ;
+    rdfs:label "join"@en ;
+    rdfs:comment "A step that waits until every step that leads to it has finished."@en .
+
+ph:performs a rdf:Property ;
+    rdfs:label "performs"@en ;
+    rdfs:comment "A workflow that the component carries out."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range ph:Workflow .
+
+ph:refines a rdf:Property ;
+    rdfs:label "refines"@en ;
+    rdfs:comment "The use case that the workflow describes in more detail, for one component."@en ;
+    rdfs:domain ph:Workflow ;
+    rdfs:range ph:UseCase .
+
+ph:firstStep a rdf:Property ;
+    rdfs:label "first step"@en ;
+    rdfs:comment "The step with which the workflow starts."@en ;
+    rdfs:domain ph:Workflow ;
+    rdfs:range ph:Step .
+
+ph:next a rdf:Property ;
+    rdfs:label "next"@en ;
+    rdfs:comment "The step that follows this step. A fork has two or more."@en ;
+    rdfs:domain ph:Step ;
+    rdfs:range ph:Step .
+
+ph:performedBy a rdf:Property ;
+    rdfs:label "performed by"@en ;
+    rdfs:comment "The component that carries out the action."@en ;
+    rdfs:domain ph:Action ;
+    rdfs:range ph:Component .
+
+ph:runs a rdf:Property ;
+    rdfs:label "runs"@en ;
+    rdfs:comment "A smaller workflow that the action carries out, step by step."@en ;
+    rdfs:domain ph:Action ;
+    rdfs:range ph:Workflow .
+
+ph:condition a rdf:Property ;
+    rdfs:label "condition"@en ;
+    rdfs:comment "The condition that the decision tests."@en ;
+    rdfs:domain ph:Decision ;
+    rdfs:range rdf:langString .
+
+ph:ifTrue a rdf:Property ;
+    rdfs:label "if true"@en ;
+    rdfs:comment "The next step when the condition is true."@en ;
+    rdfs:domain ph:Decision ;
+    rdfs:range ph:Step .
+
+ph:ifFalse a rdf:Property ;
+    rdfs:label "if false"@en ;
+    rdfs:comment "The next step when the condition is false."@en ;
+    rdfs:domain ph:Decision ;
+    rdfs:range ph:Step .
+
+# ---------------------------------------------------------------------------
+# State machines: states, and the transitions that events trigger
+# ---------------------------------------------------------------------------
+ph:StateMachine a rdfs:Class ;
+    rdfs:label "state machine"@en ;
+    rdfs:comment "How an object reacts to events over its life, as states and transitions. A region of a state is a state machine too."@en .
+
+ph:State a rdfs:Class ;
+    rdfs:label "state"@en ;
+    rdfs:comment "A condition of the object that lasts until an event or a timeout moves it on, such as an occupied compartment."@en .
+
+ph:Event a rdfs:Class ;
+    rdfs:label "event"@en ;
+    rdfs:comment "Something that happens at one moment and that a state machine can react to, such as a closed door."@en .
+
+ph:exhibits a rdf:Property ;
+    rdfs:label "exhibits"@en ;
+    rdfs:comment "A state machine that the component is always in one state of."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range ph:StateMachine .
+
+ph:hasState a rdf:Property ;
+    rdfs:label "has state"@en ;
+    rdfs:comment "A state of the state machine."@en ;
+    rdfs:domain ph:StateMachine ;
+    rdfs:range ph:State .
+
+ph:initialState a rdf:Property ;
+    rdfs:label "initial state"@en ;
+    rdfs:comment "The state in which the state machine starts."@en ;
+    rdfs:domain ph:StateMachine ;
+    rdfs:range ph:State .
+
+ph:finalState a rdf:Property ;
+    rdfs:label "final state"@en ;
+    rdfs:comment "A state in which the state machine ends. No transition needs to leave it."@en ;
+    rdfs:domain ph:StateMachine ;
+    rdfs:range ph:State .
+
+ph:region a rdf:Property ;
+    rdfs:label "region"@en ;
+    rdfs:comment "A state machine that runs inside the state, in parallel with the state's other regions."@en ;
+    rdfs:domain ph:State ;
+    rdfs:range ph:StateMachine .
+
+ph:activity a rdf:Property ;
+    rdfs:label "activity"@en ;
+    rdfs:comment "What the object does for as long as it is in the state."@en ;
+    rdfs:domain ph:State ;
+    rdfs:range rdf:langString .
+
+ph:emitsOnEntry a rdf:Property ;
+    rdfs:label "emits on entry"@en ;
+    rdfs:comment "An event that the object raises each time that it enters the state."@en ;
+    rdfs:domain ph:State ;
+    rdfs:range ph:Event .
+
+ph:emitsOnExit a rdf:Property ;
+    rdfs:label "emits on exit"@en ;
+    rdfs:comment "An event that the object raises each time that it leaves the state."@en ;
+    rdfs:domain ph:State ;
+    rdfs:range ph:Event .
+
+# A transition is a blank node inside its source state, so that the Turtle
+# reads like a transition table. Another file can add a transition to a state.
+ph:transition a rdf:Property ;
+    rdfs:label "transition"@en ;
+    rdfs:comment "A way out of the state: a trigger or a timeout, an optional effect, and the next state."@en ;
+    rdfs:domain ph:State ;
+    rdfs:range rdfs:Resource .
+
+ph:trigger a rdf:Property ;
+    rdfs:label "trigger"@en ;
+    rdfs:comment "The event that fires the transition."@en ;
+    rdfs:domain rdfs:Resource ;
+    rdfs:range ph:Event .
+
+ph:after a rdf:Property ;
+    rdfs:label "after"@en ;
+    rdfs:comment "The time in the state after which the transition fires, if no other transition has fired, in hours."@en ;
+    rdfs:domain rdfs:Resource ;
+    rdfs:range xsd:decimal ;
+    qudt:hasUnit unit:HR .
+
+ph:emits a rdf:Property ;
+    rdfs:label "emits"@en ;
+    rdfs:comment "An event that the transition raises when it fires, such as a command to another component."@en ;
+    rdfs:domain rdfs:Resource ;
+    rdfs:range ph:Event .
+
+ph:to a rdf:Property ;
+    rdfs:label "to"@en ;
+    rdfs:comment "The state that the transition leads to."@en ;
+    rdfs:domain rdfs:Resource ;
+    rdfs:range ph:State .
+
+ph:raisedBy a rdf:Property ;
+    rdfs:label "raised by"@en ;
+    rdfs:comment "The component in which the event starts."@en ;
+    rdfs:domain ph:Event ;
+    rdfs:range ph:Component .
+
+ph:receivedBy a rdf:Property ;
+    rdfs:label "received by"@en ;
+    rdfs:comment "The component that the event goes to directly, when one component raises it for another."@en ;
+    rdfs:domain ph:Event ;
+    rdfs:range ph:Component .
+
+ph:canOccurIn a rdf:Property ;
+    rdfs:label "can occur in"@en ;
+    rdfs:comment "A state in which the event can arrive, so the state must have a transition for it."@en ;
+    rdfs:domain ph:Event ;
+    rdfs:range ph:State .
+
+# ===========================================================================
+# Deployment (module S7). Platforms, where each component runs, and the
+# variation points that each configuration decides. Each configuration is a
+# named graph in parcelhub/variants/, so that it can add statements that hold
+# only in that configuration.
+# ===========================================================================
+ph:Configuration a rdfs:Class ;
+    rdfs:label "configuration"@en ;
+    rdfs:comment "One way to deploy the system, which selects one option for each variation point, such as the city network."@en .
+
+ph:VariationPoint a rdfs:Class ;
+    rdfs:label "variation point"@en ;
+    rdfs:comment "A decision with alternatives that each configuration makes once, such as where the cloud services run."@en .
+
+ph:NetworkConnection a rdfs:Class ;
+    rdfs:label "network connection"@en ;
+    rdfs:comment "The way in which a locker unit connects to the cloud, such as an LTE modem."@en .
+
+ph:platformKind a rdf:Property ;
+    rdfs:label "platform kind"@en ;
+    rdfs:comment "What kind of platform this is, from the ph:PlatformKinds scheme."@en ;
+    rdfs:domain ph:ExecutionPlatform ;
+    rdfs:range skos:Concept .
+
+ph:memoryBudget a rdf:Property ;
+    rdfs:label "memory budget"@en ;
+    rdfs:comment "The memory that software may use on the platform, in mebibytes. The rest is headroom, for example for updates and logs."@en ;
+    rdfs:domain ph:ExecutionPlatform ;
+    rdfs:range xsd:integer ;
+    qudt:hasUnit unit:MebiBYTE .
+
+ph:deployedOn a rdf:Property ;
+    rdfs:label "deployed on"@en ;
+    rdfs:comment "The platform that runs the component and all of its parts. It can be a variation point, which each configuration resolves."@en ;
+    rdfs:domain ph:Component ;
+    rdfs:range ph:ExecutionPlatform .
+
+ph:option a rdf:Property ;
+    rdfs:label "option"@en ;
+    rdfs:comment "One of the alternatives of the variation point. Another file can add an option."@en ;
+    rdfs:domain ph:VariationPoint ;
+    rdfs:range rdfs:Resource .
+
+ph:selects a rdf:Property ;
+    rdfs:label "selects"@en ;
+    rdfs:comment "The option that the configuration chooses for one variation point."@en ;
+    rdfs:domain ph:Configuration ;
+    rdfs:range rdfs:Resource .
+
+ph:PlatformKinds a skos:ConceptScheme ;
+    skos:prefLabel "platform kinds"@en .
+
+ph:embeddedBoard a skos:Concept ; skos:inScheme ph:PlatformKinds ; skos:prefLabel "embedded board"@en .
+ph:containerCluster a skos:Concept ; skos:inScheme ph:PlatformKinds ; skos:prefLabel "container cluster"@en .
+ph:server a skos:Concept ; skos:inScheme ph:PlatformKinds ; skos:prefLabel "server"@en .
+ph:managedService a skos:Concept ; skos:inScheme ph:PlatformKinds ; skos:prefLabel "managed cloud service"@en .
+
+# ===========================================================================
+# Verification (module S8). Software requirements break the system
+# requirements down for one component. A claim says that a design element
+# satisfies a requirement, and test cases verify the claims. Test runs are
+# PROV-O activities that used a test case.
+# ===========================================================================
+ph:SoftwareRequirement a rdfs:Class ;
+    rdfs:subClassOf ph:Requirement ;
+    rdfs:label "software requirement"@en ;
+    rdfs:comment "What one component shall do or how well, as its share of a system requirement."@en .
+
+ph:TestCase a rdfs:Class ;
+    rdfs:label "test case"@en ;
+    rdfs:comment "A planned check of one or more requirements against the system or a component, with a method and a procedure."@en .
+
+ph:decomposes a rdf:Property ;
+    rdfs:label "decomposes"@en ;
+    rdfs:comment "The system requirement that this software requirement breaks down for its component."@en ;
+    rdfs:domain ph:SoftwareRequirement ;
+    rdfs:range ph:SystemRequirement .
+
+ph:satisfies a rdf:Property ;
+    rdfs:label "satisfies"@en ;
+    rdfs:comment "A requirement that the system or component claims to meet. A design check or a test case checks the claim."@en ;
+    rdfs:domain rdfs:Resource ;
+    rdfs:range ph:Requirement .
+
+ph:verifies a rdf:Property ;
+    rdfs:label "verifies"@en ;
+    rdfs:comment "A requirement that the test case checks."@en ;
+    rdfs:domain ph:TestCase ;
+    rdfs:range ph:Requirement .
+
+ph:exercises a rdf:Property ;
+    rdfs:label "exercises"@en ;
+    rdfs:comment "The system or component that the test case runs against."@en ;
+    rdfs:domain ph:TestCase ;
+    rdfs:range rdfs:Resource .
+
+ph:method a rdf:Property ;
+    rdfs:label "method"@en ;
+    rdfs:comment "How the test case checks the requirement, from the ph:VerificationMethods scheme."@en ;
+    rdfs:domain ph:TestCase ;
+    rdfs:range skos:Concept .
+
+ph:procedure a rdf:Property ;
+    rdfs:label "procedure"@en ;
+    rdfs:comment "What the tester does, in short."@en ;
+    rdfs:domain ph:TestCase ;
+    rdfs:range rdf:langString .
+
+ph:verdict a rdf:Property ;
+    rdfs:label "verdict"@en ;
+    rdfs:comment "The outcome of a test run, from the ph:Verdicts scheme."@en ;
+    rdfs:domain prov:Activity ;
+    rdfs:range skos:Concept .
+
+ph:measuredValue a rdf:Property ;
+    rdfs:label "measured value"@en ;
+    rdfs:comment "The worst value that a test run measured, in the unit of the property that the verified requirement constrains."@en ;
+    rdfs:domain prov:Activity ;
+    rdfs:range xsd:decimal .
+
+ph:VerificationMethods a skos:ConceptScheme ;
+    skos:prefLabel "verification methods"@en .
+
+ph:test a skos:Concept ; skos:inScheme ph:VerificationMethods ; skos:prefLabel "test"@en .
+ph:inspection a skos:Concept ; skos:inScheme ph:VerificationMethods ; skos:prefLabel "inspection"@en .
+ph:analysis a skos:Concept ; skos:inScheme ph:VerificationMethods ; skos:prefLabel "analysis"@en .
+ph:demonstration a skos:Concept ; skos:inScheme ph:VerificationMethods ; skos:prefLabel "demonstration"@en .
+
+ph:Verdicts a skos:ConceptScheme ;
+    skos:prefLabel "verdicts"@en .
+
+ph:pass a skos:Concept ; skos:inScheme ph:Verdicts ; skos:prefLabel "pass"@en .
+ph:fail a skos:Concept ; skos:inScheme ph:Verdicts ; skos:prefLabel "fail"@en .
+ph:inconclusive a skos:Concept ; skos:inScheme ph:Verdicts ; skos:prefLabel "inconclusive"@en .
+ph:error a skos:Concept ; skos:inScheme ph:Verdicts ; skos:prefLabel "error"@en .

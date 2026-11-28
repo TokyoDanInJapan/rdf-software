@@ -1,0 +1,22 @@
+PREFIX ph:   <https://parcelhub.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+# Every external interface with its provider, protocol, version and messages.
+# COALESCE gives an unbound value an empty string. SPARQL 1.1 says that
+# GROUP_CONCAT skips unbound values, but rdflib 7.6 stops with an error when a
+# group has no bound value at all, as for the messaging interface.
+SELECT ?interface ?provider ?protocol ?version
+       (GROUP_CONCAT(DISTINCT COALESCE(?inbound, ""); SEPARATOR=", ") AS ?receives)
+       (GROUP_CONCAT(DISTINCT COALESCE(?outbound, ""); SEPARATOR=", ") AS ?sends)
+WHERE {
+    ?i a ph:ExternalInterface ;
+        rdfs:label ?interface ;
+        ph:providedBy/rdfs:label ?provider .
+    OPTIONAL { ?i ph:protocol/skos:prefLabel ?protocol }
+    OPTIONAL { ?i ph:apiVersion ?version }
+    OPTIONAL { ?i ph:receives/rdfs:label ?inbound }
+    OPTIONAL { ?i ph:sends/rdfs:label ?outbound }
+}
+GROUP BY ?interface ?provider ?protocol ?version
+ORDER BY ?interface

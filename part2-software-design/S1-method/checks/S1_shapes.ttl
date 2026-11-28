@@ -1,0 +1,94 @@
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix unit:    <http://qudt.org/vocab/unit/> .
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix chk:     <https://parcelhub.example/checks/s1#> .
+
+# Checks for module S1: the rules of the method, then the incident terms.
+
+# ---------------------------------------------------------------------------
+# The rules of the method
+# ---------------------------------------------------------------------------
+chk:TermShape a sh:NodeShape ;
+    sh:targetClass rdfs:Class, rdf:Property ;
+    sh:pattern "^https://parcelhub\\.example/ns#" ;
+    sh:message "Define terms in the vocabulary namespace: ph:, not hub:." ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ; sh:languageIn ( "en" ) ;
+        sh:message "A term needs one English rdfs:label." ] ;
+    sh:property [ sh:path rdfs:comment ; sh:minCount 1 ; sh:languageIn ( "en" ) ;
+        sh:message "A term needs an English rdfs:comment that defines it." ] .
+
+chk:PropertyShape a sh:NodeShape ;
+    sh:targetClass rdf:Property ;
+    sh:property [ sh:path rdfs:domain ; sh:minCount 1 ; sh:message "A property needs an rdfs:domain." ] ;
+    sh:property [ sh:path rdfs:range ; sh:minCount 1 ; sh:message "A property needs an rdfs:range." ] .
+
+chk:ThingShape a sh:NodeShape ;
+    sh:targetClass ph:Incident ;
+    sh:pattern "^https://parcelhub\\.example/id/" ;
+    sh:message "Name things in the hub: namespace, not ph:." ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:languageIn ( "en" ) ;
+        sh:message "A thing needs an English rdfs:label." ] .
+
+# ---------------------------------------------------------------------------
+# The incident terms
+# ---------------------------------------------------------------------------
+chk:IncidentClassShape a sh:NodeShape ;
+    sh:targetNode ph:Incident ;
+    sh:property [ sh:path rdf:type ; sh:hasValue rdfs:Class ; sh:message "Define ph:Incident as a class." ] .
+
+chk:AffectsShape a sh:NodeShape ;
+    sh:targetNode ph:affects ;
+    sh:property [ sh:path rdf:type ; sh:hasValue rdf:Property ; sh:message "Define ph:affects as a property." ] ;
+    sh:property [ sh:path rdfs:domain ; sh:hasValue ph:Incident ; sh:message "ph:affects starts at an incident." ] ;
+    sh:property [ sh:path rdfs:range ; sh:hasValue ph:Component ; sh:message "ph:affects ends at a ph:Component." ] .
+
+chk:SeveritiesShape a sh:NodeShape ;
+    sh:targetNode ph:Severities ;
+    sh:property [ sh:path rdf:type ; sh:hasValue skos:ConceptScheme ;
+        sh:message "Define ph:Severities as a skos:ConceptScheme." ] .
+
+chk:SeverityLevelShape a sh:NodeShape ;
+    sh:targetNode ph:sev1, ph:sev2, ph:sev3 ;
+    sh:property [ sh:path rdf:type ; sh:hasValue skos:Concept ; sh:message "Define each severity as a skos:Concept." ] ;
+    sh:property [ sh:path skos:inScheme ; sh:hasValue ph:Severities ;
+        sh:message "Put each severity in the scheme: skos:inScheme ph:Severities." ] ;
+    sh:property [ sh:path skos:prefLabel ; sh:minCount 1 ; sh:languageIn ( "en" ) ;
+        sh:message "Give each severity an English skos:prefLabel." ] .
+
+chk:SeverityShape a sh:NodeShape ;
+    sh:targetNode ph:severity ;
+    sh:property [ sh:path rdf:type ; sh:hasValue rdf:Property ; sh:message "Define ph:severity as a property." ] ;
+    sh:property [ sh:path rdfs:range ; sh:hasValue skos:Concept ; sh:message "The range of ph:severity is skos:Concept." ] .
+
+chk:OpenedAtShape a sh:NodeShape ;
+    sh:targetNode ph:openedAt ;
+    sh:property [ sh:path rdfs:range ; sh:hasValue xsd:dateTime ; sh:message "The range of ph:openedAt is xsd:dateTime." ] .
+
+chk:TimeToRestoreShape a sh:NodeShape ;
+    sh:targetNode ph:timeToRestore ;
+    sh:property [ sh:path rdfs:range ; sh:hasValue xsd:decimal ; sh:message "The range of ph:timeToRestore is xsd:decimal." ] ;
+    sh:property [ sh:path qudt:hasUnit ; sh:hasValue unit:MIN ;
+        sh:message "Put the unit on the property: ph:timeToRestore qudt:hasUnit unit:MIN." ] .
+
+# ---------------------------------------------------------------------------
+# The incident
+# ---------------------------------------------------------------------------
+chk:IncidentShape a sh:NodeShape ;
+    sh:targetNode hub:INC-0042 ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:Incident ; sh:message "hub:INC-0042 is a ph:Incident." ] ;
+    sh:property [ sh:path dcterms:identifier ; sh:hasValue "INC-0042" ;
+        sh:message "Give the incident its identifier: dcterms:identifier \"INC-0042\"." ] ;
+    sh:property [ sh:path ph:affects ; sh:hasValue hub:accessCodeService ;
+        sh:message "The incident affects hub:accessCodeService." ] ;
+    sh:property [ sh:path ph:severity ; sh:hasValue ph:sev2 ; sh:message "The incident is major: ph:sev2." ] ;
+    sh:property [ sh:path ph:openedAt ; sh:hasValue "2026-11-20T08:15:00Z"^^xsd:dateTime ;
+        sh:message "The incident opened at 2026-11-20T08:15:00Z, as an xsd:dateTime." ] ;
+    sh:property [ sh:path ph:timeToRestore ; sh:hasValue 42.5 ;
+        sh:message "The incident took 42.5 minutes to restore, as a plain number." ] .

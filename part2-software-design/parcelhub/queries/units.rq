@@ -1,0 +1,10 @@
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+
+# Every property that holds a quantity, with its unit and the class it applies to.
+SELECT ?property ?unit ?domain
+WHERE {
+    ?property qudt:hasUnit ?unit ;
+        rdfs:domain ?domain .
+}
+ORDER BY ?property

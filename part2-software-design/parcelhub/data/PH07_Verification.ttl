@@ -1,0 +1,122 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+
+# The verification view of ParcelHub (module S8): software requirements, the
+# claims that the design satisfies the requirements, the test cases that
+# check the claims, and the test runs of release 1.0. The requirements and
+# tests are those of the SysML v2 case study, with a test case for SR-01.
+
+# ===========================================================================
+# Software requirements. Each one gives one component its share of a system
+# requirement. A software requirement on a property that a chain determines,
+# such as the door open latency, limits the part of the chain inside its
+# component.
+# ===========================================================================
+hub:SWR-01 a ph:SoftwareRequirement ;
+    dcterms:identifier "SWR-01" ;
+    rdfs:label "Local code retention"@en ;
+    ph:statement "The code cache shall keep each code hash for at least 24 hours after its last synchronisation."@en ;
+    ph:appliesTo hub:codeCache ;
+    ph:decomposes hub:SR-05 ;
+    ph:constrains ph:retention ;
+    ph:minimum 24 .
+
+# SR-04 allows 2 s. The firmware gets 1.5 s, which leaves a margin for the
+# hardware and for growth.
+hub:SWR-02 a ph:SoftwareRequirement ;
+    dcterms:identifier "SWR-02" ;
+    rdfs:label "Unlock path budget"@en ;
+    ph:statement "The locker firmware shall unlock a door within 1.5 seconds of a valid code."@en ;
+    ph:appliesTo hub:lockerFirmware ;
+    ph:decomposes hub:SR-04 ;
+    ph:constrains ph:doorOpenLatency ;
+    ph:maximum 1.5 .
+
+hub:SWR-03 a ph:SoftwareRequirement ;
+    dcterms:identifier "SWR-03" ;
+    rdfs:label "Hashed code storage"@en ;
+    ph:statement "The access code service shall store only salted hashes of pickup codes."@en ;
+    ph:appliesTo hub:accessCodeService ;
+    ph:decomposes hub:SR-07 ;
+    ph:constrains ph:storesHashesOnly ;
+    ph:requiredValue true .
+
+# ===========================================================================
+# Satisfaction claims. A claim can be wrong: the design check and the tests
+# find out.
+# ===========================================================================
+hub:parcelHub ph:satisfies hub:SR-01, hub:SR-02, hub:SR-03, hub:SR-04, hub:SR-05, hub:SR-06, hub:SR-07 .
+hub:codeCache ph:satisfies hub:SWR-01 .
+hub:lockerFirmware ph:satisfies hub:SWR-02 .
+hub:accessCodeService ph:satisfies hub:SWR-03 .
+
+# ===========================================================================
+# Test cases
+# ===========================================================================
+hub:TC-01 a ph:TestCase ;
+    dcterms:identifier "TC-01" ;
+    rdfs:label "Collect with code"@en ;
+    ph:method ph:test ;
+    ph:exercises hub:parcelHub ;
+    ph:verifies hub:SR-01 ;
+    ph:procedure "Deposit parcels in five compartments. Enter each pickup code, and check that only its own compartment opens."@en .
+
+hub:TC-04 a ph:TestCase ;
+    dcterms:identifier "TC-04" ;
+    rdfs:label "Door open latency"@en ;
+    ph:method ph:test ;
+    ph:exercises hub:lockerFirmware ;
+    ph:verifies hub:SWR-02 ;
+    ph:procedure "On a locker unit in the hardware lab, enter 100 valid codes, and measure the time from the last key press to the release of the lock."@en .
+
+hub:TC-05 a ph:TestCase ;
+    dcterms:identifier "TC-05" ;
+    rdfs:label "Offline collection"@en ;
+    ph:method ph:test ;
+    ph:exercises hub:parcelHub ;
+    ph:verifies hub:SR-05 ;
+    ph:procedure "Disconnect a locker from the network for 24 hours, then collect three parcels with codes that were issued before the disconnection."@en .
+
+hub:TC-07 a ph:TestCase ;
+    dcterms:identifier "TC-07" ;
+    rdfs:label "Code storage inspection"@en ;
+    ph:method ph:inspection ;
+    ph:exercises hub:accessCodeService ;
+    ph:verifies hub:SWR-03 ;
+    ph:procedure "Review the database schema, and search a production snapshot for codes in clear text."@en .
+
+# ===========================================================================
+# Test runs of release 1.0, as PROV-O activities. A test runner writes these.
+# ===========================================================================
+hub:run-TC-01-r1 a prov:Activity ;
+    rdfs:label "TC-01, release 1.0"@en ;
+    prov:used hub:TC-01 ;
+    prov:wasAssociatedWith hub:edgeTeam ;
+    prov:endedAtTime "2026-11-16T14:05:00Z"^^xsd:dateTime ;
+    ph:verdict ph:pass .
+
+hub:run-TC-04-r1 a prov:Activity ;
+    rdfs:label "TC-04, release 1.0"@en ;
+    prov:used hub:TC-04 ;
+    prov:wasAssociatedWith hub:edgeTeam ;
+    prov:endedAtTime "2026-11-17T10:40:00Z"^^xsd:dateTime ;
+    ph:measuredValue 1.12 ;
+    ph:verdict ph:pass .
+
+hub:run-TC-05-r1 a prov:Activity ;
+    rdfs:label "TC-05, release 1.0"@en ;
+    prov:used hub:TC-05 ;
+    prov:wasAssociatedWith hub:edgeTeam ;
+    prov:endedAtTime "2026-11-19T09:15:00Z"^^xsd:dateTime ;
+    ph:verdict ph:pass .
+
+hub:run-TC-07-r1 a prov:Activity ;
+    rdfs:label "TC-07, release 1.0"@en ;
+    prov:used hub:TC-07 ;
+    prov:wasAssociatedWith hub:securityTeam ;
+    prov:endedAtTime "2026-11-18T16:30:00Z"^^xsd:dateTime ;
+    ph:verdict ph:pass .

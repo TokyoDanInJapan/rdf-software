@@ -1,0 +1,12 @@
+PREFIX ex:   <https://shop.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Question 3: the total number of replicas that each team runs, largest first.
+SELECT ?team (SUM(?replicas) AS ?total)
+WHERE {
+    ?service a ex:Service ;
+        ex:ownedBy ?team ;
+        ex:replicas ?replicas .
+}
+GROUP BY ?team
+ORDER BY DESC(?total)

@@ -1,0 +1,138 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ph:   <https://parcelhub.example/ns#> .
+@prefix phs:  <https://parcelhub.example/shapes#> .
+
+# The rules for the logical architecture (module S4).
+
+phs: sh:declare
+    [ sh:prefix "ph" ; sh:namespace "https://parcelhub.example/ns#"^^xsd:anyURI ] ,
+    [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] .
+
+# ---------------------------------------------------------------------------
+# Every component
+# ---------------------------------------------------------------------------
+phs:ComponentShape a sh:NodeShape ;
+    sh:targetClass ph:Component ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "A component needs a label." ] ;
+    sh:property [
+        sh:path ph:ownedBy ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class ph:Team ;
+        sh:message "A component has exactly one owning team." ;
+    ] ;
+    sh:property [
+        sh:path ph:componentKind ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node phs:ComponentKindShape ;
+        sh:message "A component has one kind, from the ph:ComponentKinds scheme." ;
+    ] ;
+    sh:property [
+        sh:path ph:layer ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( ph:edge ph:cloud ph:client ) ;
+        sh:message "A component runs in one layer: ph:edge, ph:cloud or ph:client." ;
+    ] ;
+    sh:property [
+        sh:path ph:technology ;
+        sh:minCount 1 ;
+        sh:message "A component needs its main technology." ;
+    ] ;
+    sh:property [ sh:path ph:partOf ; sh:maxCount 1 ; sh:class ph:Component ;
+        sh:message "A component is part of at most one larger component." ] ;
+    # A component is part of a larger one, or it realises the system itself.
+    sh:or (
+        [ sh:path ph:partOf ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath ph:realizedBy ] ; sh:minCount 1 ]
+    ) ;
+    sh:message "A component is either part of another component or realises the system (ph:realizedBy)." .
+
+phs:ComponentKindShape a sh:NodeShape ;
+    sh:property [ sh:path skos:inScheme ; sh:hasValue ph:ComponentKinds ] .
+
+phs:DependencyShape a sh:NodeShape ;
+    sh:targetSubjectsOf ph:dependsOn, ph:calls, ph:sendsEventsTo ;
+    sh:property [ sh:path ph:dependsOn ; sh:class ph:Component ; sh:message "A component depends on components only." ] ;
+    sh:property [ sh:path ph:calls ; sh:class ph:Component ; sh:message "A component calls components only." ] ;
+    sh:property [ sh:path ph:sendsEventsTo ; sh:class ph:Component ; sh:message "A component sends events to components only." ] .
+
+phs:TeamShape a sh:NodeShape ;
+    sh:targetClass ph:Team ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:message "A team needs a label." ] ;
+    sh:property [ sh:path [ sh:inversePath ph:ownedBy ] ; sh:minCount 1 ;
+        sh:message "A team owns at least one component." ] .
+
+# ---------------------------------------------------------------------------
+# Chains
+# ---------------------------------------------------------------------------
+phs:ChainShape a sh:NodeShape ;
+    sh:targetClass ph:Chain ;
+    sh:property [ sh:path ph:stage ; sh:minCount 1 ; sh:class ph:Component ;
+        sh:message "A chain has at least one stage, and each stage is a ph:Component." ] ;
+    sh:property [
+        sh:path ph:determines ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node phs:BlackBoxPropertyShape ;
+        sh:message "A chain determines one measurable property of the system, with the domain ph:System." ;
+    ] ;
+    sh:property [ sh:path ph:aggregation ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( ph:sum ph:product ) ;
+        sh:message "A chain combines its stages by ph:sum or ph:product." ] .
+
+# ---------------------------------------------------------------------------
+# Architecture rules
+# ---------------------------------------------------------------------------
+
+# Synchronous calls must not form a cycle: each call waits for the next.
+phs:NoCallCycleShape a sh:NodeShape ;
+    sh:targetSubjectsOf ph:calls ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "{?name} calls itself through a cycle of synchronous calls." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?name
+            WHERE {
+                $this ph:calls+ $this ;
+                    rdfs:label ?name .
+            }
+        """ ;
+    ] .
+
+# SR-05: a locker works offline. Nothing on a chain that must work offline
+# may depend, directly or indirectly, on a component in the cloud.
+phs:OfflineChainShape a sh:NodeShape ;
+    sh:targetClass ph:Chain ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "{?name} depends on {?remoteName} in the cloud, but this chain must work offline." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT DISTINCT $this ?name ?remoteName
+            WHERE {
+                $this ph:worksOffline true ;
+                    ph:stage ?stage .
+                # Find the edge component whose own dependency crosses into the cloud.
+                ?stage (ph:dependsOn|ph:calls|ph:sendsEventsTo)* ?local .
+                ?local ph:layer ph:edge ;
+                    (ph:dependsOn|ph:calls|ph:sendsEventsTo) ?remote ;
+                    rdfs:label ?name .
+                ?remote ph:layer ph:cloud ;
+                    rdfs:label ?remoteName .
+                # Leave out edge components that the stage reaches only by way
+                # of the cloud, such as the cloud connector, which the cloud
+                # sends events to.
+                FILTER NOT EXISTS {
+                    ?stage (ph:dependsOn|ph:calls|ph:sendsEventsTo)+ ?cloudHop .
+                    ?cloudHop ph:layer ph:cloud ;
+                        (ph:dependsOn|ph:calls|ph:sendsEventsTo)+ ?local .
+                }
+            }
+        """ ;
+    ] .

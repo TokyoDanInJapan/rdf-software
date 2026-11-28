@@ -1,0 +1,13 @@
+PREFIX ph:   <https://parcelhub.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Every use case with its actors and objective.
+SELECT ?useCase (GROUP_CONCAT(?actorLabel; SEPARATOR=", ") AS ?actors) ?objective
+WHERE {
+    ?uc a ph:UseCase ;
+        rdfs:label ?useCase ;
+        ph:objective ?objective ;
+        ph:actor/rdfs:label ?actorLabel .
+}
+GROUP BY ?useCase ?objective
+ORDER BY ?useCase

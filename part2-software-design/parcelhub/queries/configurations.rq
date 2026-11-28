@@ -1,0 +1,18 @@
+PREFIX ph:   <https://parcelhub.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# What each configuration selects. GRAPH ?configuration matches the triples
+# of each named graph, and binds the name of the graph. The labels of the
+# variation points and options are outside the named graphs.
+SELECT ?configuration ?variationPoint ?selected
+WHERE {
+    GRAPH ?c {
+        ?c a ph:Configuration ;
+            ph:selects ?option .
+    }
+    ?c rdfs:label ?configuration .
+    ?point ph:option ?option ;
+        rdfs:label ?variationPoint .
+    ?option rdfs:label ?selected .
+}
+ORDER BY ?configuration ?variationPoint

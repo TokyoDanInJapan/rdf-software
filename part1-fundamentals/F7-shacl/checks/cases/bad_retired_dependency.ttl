@@ -1,0 +1,23 @@
+@prefix ex:   <https://shop.example/ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Module F7 shape case. Your shapes must reject this graph.
+# why: the search service is in production and depends on a retired service
+# expect: ex:search
+
+ex:discoveryTeam a ex:Team ; rdfs:label "Discovery team"@en .
+ex:paymentsTeam a ex:Team ; rdfs:label "Payments team"@en .
+
+ex:search a ex:Service ;
+    rdfs:label "Search"@en ;
+    ex:ownedBy ex:discoveryTeam ;
+    ex:replicas 2 ;
+    ex:lifecycle ex:production .
+
+ex:legacyIndex a ex:Service ;
+    rdfs:label "Legacy index"@en ;
+    ex:ownedBy ex:discoveryTeam ;
+    ex:replicas 1 ;
+    ex:lifecycle ex:retired .
+
+ex:search ex:dependsOn ex:legacyIndex .

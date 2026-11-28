@@ -1,0 +1,107 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# The requirements view of ParcelHub (module S3): stakeholder needs, system
+# requirements on the black box, and the links between them. A measurable
+# requirement names the property that it constrains and gives one limit, in
+# the unit of that property.
+
+# ===========================================================================
+# Stakeholder needs
+# ===========================================================================
+hub:SN-01 a ph:StakeholderNeed ;
+    dcterms:identifier "SN-01" ;
+    rdfs:label "Quick collection"@en ;
+    ph:statement "Recipients want to collect a parcel in less than one minute, at any time of day."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:stakeholder hub:recipient .
+
+hub:SN-02 a ph:StakeholderNeed ;
+    dcterms:identifier "SN-02" ;
+    rdfs:label "Timely information"@en ;
+    ph:statement "Recipients want to know as soon as their parcel is in a locker."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:stakeholder hub:recipient .
+
+hub:SN-03 a ph:StakeholderNeed ;
+    dcterms:identifier "SN-03" ;
+    rdfs:label "Dependable service"@en ;
+    ph:statement "Carriers want to book compartments at any time, and lockers must work when the network is down."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:stakeholder hub:carrierSystem .
+
+hub:SN-04 a ph:StakeholderNeed ;
+    dcterms:identifier "SN-04" ;
+    rdfs:label "Parcel security"@en ;
+    ph:statement "Only the intended recipient can open the compartment that holds a parcel."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:stakeholder hub:recipient .
+
+# ===========================================================================
+# System requirements
+# ===========================================================================
+
+# An informal requirement. It constrains no property, so module S8 verifies it
+# with a test.
+hub:SR-01 a ph:SystemRequirement ;
+    dcterms:identifier "SR-01" ;
+    rdfs:label "Collect with code"@en ;
+    ph:statement "The system shall open the correct compartment when a recipient enters a valid pickup code."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:derivedFrom hub:SN-01 .
+
+hub:SR-02 a ph:SystemRequirement ;
+    dcterms:identifier "SR-02" ;
+    rdfs:label "Code validity period"@en ;
+    ph:statement "A pickup code shall expire no later than 72 hours after the parcel is deposited."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:derivedFrom hub:SN-04 ;
+    ph:constrains ph:codeValidity ;
+    ph:maximum 72 .
+
+hub:SR-03 a ph:SystemRequirement ;
+    dcterms:identifier "SR-03" ;
+    rdfs:label "Notification delay"@en ;
+    ph:statement "The system shall notify the recipient within 60 seconds after the courier closes the door."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:derivedFrom hub:SN-02 ;
+    ph:constrains ph:notificationDelay ;
+    ph:maximum 60 .
+
+hub:SR-04 a ph:SystemRequirement ;
+    dcterms:identifier "SR-04" ;
+    rdfs:label "Door open latency"@en ;
+    ph:statement "The system shall unlock the compartment within 2 seconds after a valid code is entered."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:derivedFrom hub:SN-01 ;
+    ph:constrains ph:doorOpenLatency ;
+    ph:maximum 2 .
+
+hub:SR-05 a ph:SystemRequirement ;
+    dcterms:identifier "SR-05" ;
+    rdfs:label "Offline operation"@en ;
+    ph:statement "A locker shall accept valid pickup codes for at least 24 hours without a cloud connection."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:derivedFrom hub:SN-03 ;
+    ph:constrains ph:offlineAutonomy ;
+    ph:minimum 24 .
+
+hub:SR-06 a ph:SystemRequirement ;
+    dcterms:identifier "SR-06" ;
+    rdfs:label "API availability"@en ;
+    ph:statement "The carrier and recipient APIs shall be available at least 99.5 percent of each month."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:derivedFrom hub:SN-03 ;
+    ph:constrains ph:apiAvailability ;
+    ph:minimum 0.995 .
+
+hub:SR-07 a ph:SystemRequirement ;
+    dcterms:identifier "SR-07" ;
+    rdfs:label "No clear-text codes"@en ;
+    ph:statement "The system shall not store pickup codes in clear text."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:derivedFrom hub:SN-04 ;
+    ph:constrains ph:codesStoredInClear ;
+    ph:requiredValue false .

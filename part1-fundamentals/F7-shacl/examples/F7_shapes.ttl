@@ -1,0 +1,77 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://shop.example/ns#> .
+@prefix shp:  <https://shop.example/shapes#> .
+
+# Module F7 example shapes for teams and data stores.
+
+# The prefix that the SPARQL constraint below uses
+shp: sh:declare [
+    sh:prefix "ex" ;
+    sh:namespace "https://shop.example/ns#"^^xsd:anyURI
+] .
+
+# ---------------------------------------------------------------------------
+# Teams. A closed shape allows only the listed properties, so a misspelt
+# property name is a violation.
+# ---------------------------------------------------------------------------
+shp:TeamShape a sh:NodeShape ;
+    sh:targetClass ex:Team ;
+    sh:closed true ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:message "A team has only rdfs:label and ex:contact. Check the spelling of this property." ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:languageIn ( "en" ) ;
+        sh:message "A team needs one English label." ;
+    ] ;
+    sh:property [
+        sh:path ex:contact ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^mailto:" ;
+        sh:message "A team needs a contact address, written as <mailto:...>." ;
+    ] .
+
+# ---------------------------------------------------------------------------
+# Data stores. sh:targetClass ex:DataStore also reaches every ex:Cache,
+# because the data graph says that ex:Cache rdfs:subClassOf ex:DataStore.
+# ---------------------------------------------------------------------------
+shp:DataStoreShape a sh:NodeShape ;
+    sh:targetClass ex:DataStore ;
+    sh:property [
+        sh:path ex:ownedBy ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class ex:Team ;
+        sh:message "A data store needs exactly one owner, and the owner must be an ex:Team." ;
+    ] ;
+    sh:property [
+        sh:path ex:backupPolicy ;
+        sh:minCount 1 ;
+        sh:in ( ex:none ex:daily ex:hourly ) ;
+        sh:severity sh:Warning ;
+        sh:message "Give the data store a backup policy: ex:none, ex:daily or ex:hourly." ;
+    ] .
+
+# Severity belongs to a shape, so the informational rule has a shape of its
+# own. A SPARQL variable must not be called ?service: pySHACL reads the word
+# SERVICE as a federated query and rejects the whole shapes graph.
+shp:UnusedDataStoreShape a sh:NodeShape ;
+    sh:targetClass ex:DataStore ;
+    sh:severity sh:Info ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "No service depends on this data store. Is it still needed?" ;
+        sh:prefixes shp: ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                FILTER NOT EXISTS { ?user ex:dependsOn $this }
+            }
+        """ ;
+    ] .

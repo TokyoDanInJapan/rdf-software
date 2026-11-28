@@ -1,0 +1,31 @@
+@prefix ex:   <https://shop.example/ns#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Module F1 example: part of an online shop, one triple per statement.
+# Module F2 shows the shorthands that make Turtle shorter.
+
+# The checkout service
+ex:checkout rdf:type ex:Service .
+ex:checkout rdfs:label "Checkout"@en .
+ex:checkout rdfs:label "Kasse"@de .
+ex:checkout ex:replicas 3 .
+ex:checkout ex:launched "2024-03-01"^^xsd:date .
+ex:checkout ex:ownedBy ex:paymentsTeam .
+ex:checkout ex:dependsOn ex:payments .
+ex:checkout ex:repository <https://git.shop.example/checkout> .
+
+# The payment service
+ex:payments rdf:type ex:Service .
+ex:payments rdfs:label "Payments"@en .
+ex:payments ex:ownedBy ex:paymentsTeam .
+
+# The team that owns both services
+ex:paymentsTeam rdf:type ex:Team .
+ex:paymentsTeam rdfs:label "Payments team"@en .
+
+# A blank node: the endpoint has no IRI of its own
+ex:checkout ex:endpoint _:checkoutEndpoint .
+_:checkoutEndpoint ex:path "/api/checkout" .
+_:checkoutEndpoint ex:method "POST" .

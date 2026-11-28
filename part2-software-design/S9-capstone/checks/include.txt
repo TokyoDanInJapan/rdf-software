@@ -1,0 +1,8 @@
+# The capstone extends the ParcelHub graph in every view, so it is checked
+# with the case study's data, SBOM and configurations, and with all of its
+# shapes. The configurations, and the named graphs in your files, are
+# checked one at a time.
+data: part2-software-design/parcelhub/data
+data: part2-software-design/parcelhub/sbom
+variants: part2-software-design/parcelhub/variants
+shapes: part2-software-design/parcelhub/shapes

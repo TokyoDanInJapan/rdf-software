@@ -1,0 +1,462 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationInfo",
+      "specVersion": "3.0.1",
+      "created": "2026-11-20T09:00:00Z",
+      "createdBy": ["https://parcelhub.example/id/edgeTeam"]
+    },
+    {
+      "type": "Organization",
+      "spdxId": "https://parcelhub.example/id/edgeTeam",
+      "creationInfo": "_:creationInfo",
+      "name": "ParcelHub edge team"
+    },
+    {
+      "type": "SpdxDocument",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0",
+      "creationInfo": "_:creationInfo",
+      "name": "SBOM of the ParcelHub locker firmware 2.4.0",
+      "profileConformance": ["core", "software", "simpleLicensing"],
+      "rootElement": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#sbom"]
+    },
+    {
+      "type": "software_Sbom",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#sbom",
+      "creationInfo": "_:creationInfo",
+      "name": "Locker firmware 2.4.0",
+      "software_sbomType": ["build"],
+      "profileConformance": ["core", "software", "simpleLicensing"],
+      "rootElement": ["https://parcelhub.example/id/lockerFirmware"],
+      "element": [
+        "https://parcelhub.example/id/lockerFirmware",
+        "https://parcelhub.example/id/accessControl",
+        "https://parcelhub.example/id/cloudConnector",
+        "https://parcelhub.example/id/codeCache",
+        "https://parcelhub.example/id/compartmentManager",
+        "https://parcelhub.example/id/doorDriver",
+        "https://parcelhub.example/id/touchScreenUi",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#linux",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#busybox",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#glibc",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#qt",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#rusqlite",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#sha2",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#serde",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#sqlite",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#tokio",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#libgpiod",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#openssl",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#rumqttc",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-apache-2-0",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-gpl-2-0-only",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-gpl-2-0-only-with-linux-syscall-note",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-lgpl-2-1-or-later",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-lgpl-3-0-only",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-mit",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-mit-or-apache-2-0",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-blessing",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#firmware-contains",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#accessControl-depends-on",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#cloudConnector-depends-on",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#codeCache-depends-on",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#compartmentManager-depends-on",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#doorDriver-depends-on",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#touchScreenUi-depends-on",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#linux-licence",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#busybox-licence",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#glibc-licence",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#qt-licence",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#rusqlite-licence",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#sha2-licence",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#serde-licence",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#sqlite-licence",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#tokio-licence",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#libgpiod-licence",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#openssl-licence",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#rumqttc-licence"
+      ]
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/id/lockerFirmware",
+      "creationInfo": "_:creationInfo",
+      "name": "Locker firmware",
+      "software_packageVersion": "2.4.0",
+      "software_primaryPurpose": "firmware"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/id/accessControl",
+      "creationInfo": "_:creationInfo",
+      "name": "Access control",
+      "software_packageVersion": "2.4.0",
+      "software_primaryPurpose": "application"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/id/cloudConnector",
+      "creationInfo": "_:creationInfo",
+      "name": "Cloud connector",
+      "software_packageVersion": "2.4.0",
+      "software_primaryPurpose": "application"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/id/codeCache",
+      "creationInfo": "_:creationInfo",
+      "name": "Code cache",
+      "software_packageVersion": "2.4.0",
+      "software_primaryPurpose": "application"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/id/compartmentManager",
+      "creationInfo": "_:creationInfo",
+      "name": "Compartment manager",
+      "software_packageVersion": "2.4.0",
+      "software_primaryPurpose": "application"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/id/doorDriver",
+      "creationInfo": "_:creationInfo",
+      "name": "Door driver",
+      "software_packageVersion": "2.4.0",
+      "software_primaryPurpose": "application"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/id/touchScreenUi",
+      "creationInfo": "_:creationInfo",
+      "name": "Touchscreen UI",
+      "software_packageVersion": "2.4.0",
+      "software_primaryPurpose": "application"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#linux",
+      "creationInfo": "_:creationInfo",
+      "name": "Linux kernel",
+      "software_packageVersion": "6.6.58",
+      "software_packageUrl": "pkg:generic/linux@6.6.58",
+      "software_primaryPurpose": "library"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#busybox",
+      "creationInfo": "_:creationInfo",
+      "name": "BusyBox",
+      "software_packageVersion": "1.36.1",
+      "software_packageUrl": "pkg:generic/busybox@1.36.1",
+      "software_primaryPurpose": "library"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#glibc",
+      "creationInfo": "_:creationInfo",
+      "name": "GNU C Library",
+      "software_packageVersion": "2.39",
+      "software_packageUrl": "pkg:generic/glibc@2.39",
+      "software_primaryPurpose": "library"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#qt",
+      "creationInfo": "_:creationInfo",
+      "name": "Qt",
+      "software_packageVersion": "6.8.1",
+      "software_packageUrl": "pkg:generic/qt@6.8.1",
+      "software_primaryPurpose": "library"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#rusqlite",
+      "creationInfo": "_:creationInfo",
+      "name": "rusqlite",
+      "software_packageVersion": "0.32.1",
+      "software_packageUrl": "pkg:cargo/rusqlite@0.32.1",
+      "software_primaryPurpose": "library"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#sha2",
+      "creationInfo": "_:creationInfo",
+      "name": "sha2",
+      "software_packageVersion": "0.10.8",
+      "software_packageUrl": "pkg:cargo/sha2@0.10.8",
+      "software_primaryPurpose": "library"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#serde",
+      "creationInfo": "_:creationInfo",
+      "name": "serde",
+      "software_packageVersion": "1.0.215",
+      "software_packageUrl": "pkg:cargo/serde@1.0.215",
+      "software_primaryPurpose": "library"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#sqlite",
+      "creationInfo": "_:creationInfo",
+      "name": "SQLite",
+      "software_packageVersion": "3.46.1",
+      "software_packageUrl": "pkg:generic/sqlite@3.46.1",
+      "software_primaryPurpose": "library"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#tokio",
+      "creationInfo": "_:creationInfo",
+      "name": "tokio",
+      "software_packageVersion": "1.41.1",
+      "software_packageUrl": "pkg:cargo/tokio@1.41.1",
+      "software_primaryPurpose": "library"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#libgpiod",
+      "creationInfo": "_:creationInfo",
+      "name": "libgpiod",
+      "software_packageVersion": "2.1.3",
+      "software_packageUrl": "pkg:generic/libgpiod@2.1.3",
+      "software_primaryPurpose": "library"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#openssl",
+      "creationInfo": "_:creationInfo",
+      "name": "OpenSSL",
+      "software_packageVersion": "3.0.15",
+      "software_packageUrl": "pkg:generic/openssl@3.0.15",
+      "software_primaryPurpose": "library"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#rumqttc",
+      "creationInfo": "_:creationInfo",
+      "name": "rumqttc",
+      "software_packageVersion": "0.24.0",
+      "software_packageUrl": "pkg:cargo/rumqttc@0.24.0",
+      "software_primaryPurpose": "library"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-apache-2-0",
+      "creationInfo": "_:creationInfo",
+      "simplelicensing_licenseExpression": "Apache-2.0"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-gpl-2-0-only",
+      "creationInfo": "_:creationInfo",
+      "simplelicensing_licenseExpression": "GPL-2.0-only"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-gpl-2-0-only-with-linux-syscall-note",
+      "creationInfo": "_:creationInfo",
+      "simplelicensing_licenseExpression": "GPL-2.0-only WITH Linux-syscall-note"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-lgpl-2-1-or-later",
+      "creationInfo": "_:creationInfo",
+      "simplelicensing_licenseExpression": "LGPL-2.1-or-later"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-lgpl-3-0-only",
+      "creationInfo": "_:creationInfo",
+      "simplelicensing_licenseExpression": "LGPL-3.0-only"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-mit",
+      "creationInfo": "_:creationInfo",
+      "simplelicensing_licenseExpression": "MIT"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-mit-or-apache-2-0",
+      "creationInfo": "_:creationInfo",
+      "simplelicensing_licenseExpression": "MIT OR Apache-2.0"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-blessing",
+      "creationInfo": "_:creationInfo",
+      "simplelicensing_licenseExpression": "blessing"
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#firmware-contains",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/id/lockerFirmware",
+      "relationshipType": "contains",
+      "to": [
+        "https://parcelhub.example/id/accessControl",
+        "https://parcelhub.example/id/cloudConnector",
+        "https://parcelhub.example/id/codeCache",
+        "https://parcelhub.example/id/compartmentManager",
+        "https://parcelhub.example/id/doorDriver",
+        "https://parcelhub.example/id/touchScreenUi",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#linux",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#busybox",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#glibc"
+      ]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#accessControl-depends-on",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/id/accessControl",
+      "relationshipType": "dependsOn",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#rusqlite", "https://parcelhub.example/sbom/locker-firmware-2.4.0#sha2", "https://parcelhub.example/sbom/locker-firmware-2.4.0#serde"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#cloudConnector-depends-on",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/id/cloudConnector",
+      "relationshipType": "dependsOn",
+      "to": [
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#openssl",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#rumqttc",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#tokio",
+        "https://parcelhub.example/sbom/locker-firmware-2.4.0#serde"
+      ]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#codeCache-depends-on",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/id/codeCache",
+      "relationshipType": "dependsOn",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#sqlite"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#compartmentManager-depends-on",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/id/compartmentManager",
+      "relationshipType": "dependsOn",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#tokio"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#doorDriver-depends-on",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/id/doorDriver",
+      "relationshipType": "dependsOn",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#libgpiod"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#touchScreenUi-depends-on",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/id/touchScreenUi",
+      "relationshipType": "dependsOn",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#qt"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#linux-licence",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/sbom/locker-firmware-2.4.0#linux",
+      "relationshipType": "hasDeclaredLicense",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-gpl-2-0-only-with-linux-syscall-note"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#busybox-licence",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/sbom/locker-firmware-2.4.0#busybox",
+      "relationshipType": "hasDeclaredLicense",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-gpl-2-0-only"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#glibc-licence",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/sbom/locker-firmware-2.4.0#glibc",
+      "relationshipType": "hasDeclaredLicense",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-lgpl-2-1-or-later"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#qt-licence",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/sbom/locker-firmware-2.4.0#qt",
+      "relationshipType": "hasDeclaredLicense",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-lgpl-3-0-only"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#rusqlite-licence",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/sbom/locker-firmware-2.4.0#rusqlite",
+      "relationshipType": "hasDeclaredLicense",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-mit"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#sha2-licence",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/sbom/locker-firmware-2.4.0#sha2",
+      "relationshipType": "hasDeclaredLicense",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-mit-or-apache-2-0"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#serde-licence",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/sbom/locker-firmware-2.4.0#serde",
+      "relationshipType": "hasDeclaredLicense",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-mit-or-apache-2-0"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#sqlite-licence",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/sbom/locker-firmware-2.4.0#sqlite",
+      "relationshipType": "hasDeclaredLicense",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-blessing"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#tokio-licence",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/sbom/locker-firmware-2.4.0#tokio",
+      "relationshipType": "hasDeclaredLicense",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-mit"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#libgpiod-licence",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/sbom/locker-firmware-2.4.0#libgpiod",
+      "relationshipType": "hasDeclaredLicense",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-lgpl-2-1-or-later"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#openssl-licence",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/sbom/locker-firmware-2.4.0#openssl",
+      "relationshipType": "hasDeclaredLicense",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-apache-2-0"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://parcelhub.example/sbom/locker-firmware-2.4.0#rumqttc-licence",
+      "creationInfo": "_:creationInfo",
+      "from": "https://parcelhub.example/sbom/locker-firmware-2.4.0#rumqttc",
+      "relationshipType": "hasDeclaredLicense",
+      "to": ["https://parcelhub.example/sbom/locker-firmware-2.4.0#licence-apache-2-0"]
+    }
+  ]
+}

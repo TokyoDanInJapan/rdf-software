@@ -1,0 +1,9 @@
+@prefix api: <https://parcelhub.example/api/> .
+@prefix m:   <https://api.parcelhub.example/messages/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Module S5 message case. Your contracts must reject this message.
+# why: cancelled is the string "yes", not a boolean
+# expect: m:response1 api:cancelled
+
+m:response1 a api:CancellationResponse ; api:bookingId "B-48213" ; api:cancelled "yes" .

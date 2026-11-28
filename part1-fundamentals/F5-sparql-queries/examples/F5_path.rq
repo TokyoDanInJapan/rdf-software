@@ -1,0 +1,9 @@
+PREFIX ex:   <https://shop.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Everything that the storefront depends on, directly or indirectly.
+SELECT DISTINCT ?component
+WHERE {
+    ex:storefront ex:dependsOn+ ?component .
+}
+ORDER BY ?component

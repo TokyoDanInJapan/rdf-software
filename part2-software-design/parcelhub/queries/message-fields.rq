@@ -1,0 +1,14 @@
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+
+# The fields of every message, read from the message contracts. Run it on
+# shapes/PH04_Messages.shapes.ttl: shapes are RDF too, so the contracts can
+# produce their own documentation.
+SELECT ?message ?field (IF(BOUND(?min) && ?min > 0, "required", "optional") AS ?use) ?rule
+WHERE {
+    ?shape sh:targetClass ?message ;
+        sh:property ?p .
+    ?p sh:path ?field .
+    OPTIONAL { ?p sh:minCount ?min }
+    OPTIONAL { ?p sh:message ?rule }
+}
+ORDER BY ?message ?field

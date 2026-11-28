@@ -1,0 +1,86 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix api:  <https://parcelhub.example/api/> .
+@prefix msg:  <https://parcelhub.example/shapes/messages#> .
+
+# The message contracts of the ParcelHub APIs (module S5). These shapes check
+# real messages: a JSON message, read through the API's JSON-LD context,
+# becomes triples, and the triples must match the contract. The shapes are
+# closed. With @vocab in the context, an unknown JSON key becomes an api:
+# property, and the closed shape reports it.
+
+msg:BookingRequest a sh:NodeShape ;
+    sh:targetClass api:BookingRequest ;
+    sh:closed true ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:message "A booking request has only parcelId, size, recipientPhone and preferredLockerId." ;
+    sh:property [ sh:path api:parcelId ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "A booking request needs one parcelId." ] ;
+    sh:property [ sh:path api:size ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "small" "medium" "large" ) ;
+        sh:message "The size is small, medium or large." ] ;
+    sh:property [ sh:path api:recipientPhone ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^\\+[1-9][0-9]{6,14}$" ;
+        sh:message "The recipient's phone number is in international form, such as +81312345678." ] ;
+    sh:property [ sh:path api:preferredLockerId ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "A booking request has at most one preferred locker." ] .
+
+msg:BookingResponse a sh:NodeShape ;
+    sh:targetClass api:BookingResponse ;
+    sh:closed true ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:message "A booking response has only bookingId, accepted, lockerId and compartmentNumber." ;
+    sh:property [ sh:path api:bookingId ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "A booking response needs one bookingId." ] ;
+    sh:property [ sh:path api:accepted ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "A booking response says whether it is accepted, as true or false." ] ;
+    sh:property [ sh:path api:lockerId ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "A booking response has at most one lockerId." ] ;
+    sh:property [ sh:path api:compartmentNumber ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ;
+        sh:message "The compartment number is a whole number from 1." ] .
+
+# A rule that depends on a value: an accepted booking names its compartment.
+msg:AcceptedBookingResponse a sh:NodeShape ;
+    sh:targetClass api:BookingResponse ;
+    sh:or (
+        [ sh:property [ sh:path api:accepted ; sh:hasValue false ] ]
+        [ sh:property [ sh:path api:lockerId ; sh:minCount 1 ] ;
+          sh:property [ sh:path api:compartmentNumber ; sh:minCount 1 ] ]
+    ) ;
+    sh:message "An accepted booking names its locker and compartment: add lockerId and compartmentNumber." .
+
+msg:ParcelQuery a sh:NodeShape ;
+    sh:targetClass api:ParcelQuery ;
+    sh:closed true ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:message "A parcel query has only recipientPhone." ;
+    sh:property [ sh:path api:recipientPhone ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^\\+[1-9][0-9]{6,14}$" ;
+        sh:message "The recipient's phone number is in international form, such as +81312345678." ] .
+
+msg:ParcelInfo a sh:NodeShape ;
+    sh:targetClass api:ParcelInfo ;
+    sh:closed true ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:message "Parcel information has only bookingId, lockerId and pickupCode." ;
+    sh:property [ sh:path api:bookingId ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "Parcel information needs one bookingId." ] ;
+    sh:property [ sh:path api:lockerId ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "Parcel information needs one lockerId." ] ;
+    sh:property [ sh:path api:pickupCode ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[0-9]{6}$" ;
+        sh:message "The pickup code is six digits." ] .
+
+msg:Notification a sh:NodeShape ;
+    sh:targetClass api:Notification ;
+    sh:closed true ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:message "A notification has only recipientPhone and text." ;
+    sh:property [ sh:path api:recipientPhone ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^\\+[1-9][0-9]{6,14}$" ;
+        sh:message "The recipient's phone number is in international form, such as +81312345678." ] ;
+    sh:property [ sh:path api:text ; sh:minCount 1 ; sh:maxCount 1 ; sh:maxLength 160 ;
+        sh:message "The text of an SMS is at most 160 characters." ] .
+
+msg:CodeEntered a sh:NodeShape ;
+    sh:targetClass api:CodeEntered ;
+    sh:property [ sh:path api:code ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[0-9]{6}$" ;
+        sh:message "A code is six digits." ] .
+
+msg:ScreenMessage a sh:NodeShape ;
+    sh:targetClass api:ScreenMessage ;
+    sh:property [ sh:path api:text ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "A screen message has one text." ] .

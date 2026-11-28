@@ -1,0 +1,137 @@
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix phs:     <https://parcelhub.example/shapes#> .
+
+# The rules for the requirements view (module S3).
+
+phs: sh:declare
+    [ sh:prefix "ph" ; sh:namespace "https://parcelhub.example/ns#"^^xsd:anyURI ] ,
+    [ sh:prefix "dcterms" ; sh:namespace "http://purl.org/dc/terms/"^^xsd:anyURI ] .
+
+# ---------------------------------------------------------------------------
+# Every requirement
+# ---------------------------------------------------------------------------
+phs:RequirementShape a sh:NodeShape ;
+    sh:targetClass ph:Requirement ;
+    sh:property [
+        sh:path dcterms:identifier ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:pattern "^(SN|SR|SWR)-[0-9]{2}$" ;
+        sh:message "A requirement needs one identifier, such as SN-01, SR-04 or SWR-02." ;
+    ] ;
+    sh:property [
+        sh:path ph:statement ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:languageIn ( "en" ) ;
+        sh:message "A requirement needs one statement, in English." ;
+    ] ;
+    sh:property [
+        sh:path ph:appliesTo ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A requirement applies to exactly one thing: ph:appliesTo." ;
+    ] ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:message "A requirement needs a short label." ;
+    ] .
+
+# The IRI is the identifier, so that tickets, test reports and the graph use
+# the same name.
+phs:RequirementNameShape a sh:NodeShape ;
+    sh:targetClass ph:Requirement ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The IRI of this requirement does not match its identifier {?id}." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?id
+            WHERE {
+                $this dcterms:identifier ?id .
+                FILTER (STR($this) != CONCAT("https://parcelhub.example/id/", STR(?id)))
+            }
+        """ ;
+    ] .
+
+# ---------------------------------------------------------------------------
+# Needs and system requirements are about the black box. Module S8 adds
+# software requirements, which apply to components.
+# ---------------------------------------------------------------------------
+phs:BlackBoxRequirementShape a sh:NodeShape ;
+    sh:targetClass ph:StakeholderNeed, ph:SystemRequirement ;
+    sh:property [
+        sh:path ph:appliesTo ;
+        sh:class ph:System ;
+        sh:message "A need or a system requirement applies to a ph:System." ;
+    ] ;
+    sh:property [
+        sh:path ph:constrains ;
+        sh:node phs:BlackBoxPropertyShape ;
+        sh:message "A system requirement constrains a measurable property of the system, with the domain ph:System." ;
+    ] .
+
+# ---------------------------------------------------------------------------
+# Needs and system requirements, traced both ways
+# ---------------------------------------------------------------------------
+phs:StakeholderNeedShape a sh:NodeShape ;
+    sh:targetClass ph:StakeholderNeed ;
+    sh:property [
+        sh:path ph:stakeholder ;
+        sh:minCount 1 ;
+        sh:class ph:Actor ;
+        sh:message "A need has at least one stakeholder, a ph:Actor." ;
+    ] ;
+    sh:property [
+        sh:path [ sh:inversePath ph:derivedFrom ] ;
+        sh:minCount 1 ;
+        sh:message "No system requirement is derived from this need, so nothing meets it." ;
+    ] .
+
+phs:SystemRequirementShape a sh:NodeShape ;
+    sh:targetClass ph:SystemRequirement ;
+    sh:property [
+        sh:path ph:derivedFrom ;
+        sh:minCount 1 ;
+        sh:class ph:StakeholderNeed ;
+        sh:message "A system requirement is derived from at least one ph:StakeholderNeed." ;
+    ] ;
+    sh:property [
+        sh:path ph:statement ;
+        sh:pattern "\\bshall\\b" ;
+        sh:message "Write a system requirement with the word shall." ;
+    ] .
+
+# ---------------------------------------------------------------------------
+# Measurable requirements
+# ---------------------------------------------------------------------------
+phs:MeasurableShape a sh:NodeShape ;
+    sh:targetSubjectsOf ph:constrains ;
+    sh:property [
+        sh:path ph:constrains ;
+        sh:maxCount 1 ;
+        sh:message "A requirement constrains one measurable property." ;
+    ] ;
+    sh:xone (
+        [ sh:path ph:maximum ; sh:minCount 1 ]
+        [ sh:path ph:minimum ; sh:minCount 1 ]
+        [ sh:path ph:requiredValue ; sh:minCount 1 ]
+    ) ;
+    sh:message "A measurable requirement has exactly one limit: ph:maximum, ph:minimum or ph:requiredValue." .
+
+phs:BlackBoxPropertyShape a sh:NodeShape ;
+    sh:property [ sh:path rdfs:domain ; sh:hasValue ph:System ] .
+
+phs:LimitShape a sh:NodeShape ;
+    sh:targetSubjectsOf ph:maximum, ph:minimum, ph:requiredValue ;
+    sh:property [
+        sh:path ph:constrains ;
+        sh:minCount 1 ;
+        sh:message "A limit needs the property that it limits: add ph:constrains." ;
+    ] .

@@ -1,0 +1,98 @@
+@prefix ph:      <https://parcelhub.example/ns#> .
+@prefix hub:     <https://parcelhub.example/id/> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix unit:    <http://qudt.org/vocab/unit/> .
+
+# Capstone reference design, steps 1 and 2: the context and the requirements
+# of temperature-controlled compartments. This is one design among many.
+# Read it after you hand in your own.
+
+# ===========================================================================
+# New terms. In a real change, they go into PH00_Vocabulary.ttl in the same
+# pull request.
+# ===========================================================================
+ph:chilledTemperature a rdf:Property ;
+    rdfs:label "chilled temperature"@en ;
+    rdfs:comment "The temperature inside a chilled compartment that holds a parcel, in degrees Celsius."@en ;
+    rdfs:domain ph:System ;
+    rdfs:range xsd:decimal ;
+    qudt:hasUnit unit:DEG_C .
+
+ph:unsafeAlertDelay a rdf:Property ;
+    rdfs:label "unsafe alert delay"@en ;
+    rdfs:comment "The time from a chilled parcel becoming unsafe to the alert at the grocery chain, in seconds."@en ;
+    rdfs:domain ph:System ;
+    rdfs:range xsd:decimal ;
+    qudt:hasUnit unit:SEC .
+
+# ===========================================================================
+# Context
+# ===========================================================================
+hub:groceryChain a ph:ExternalSystem ;
+    rdfs:label "Grocery chain"@en ;
+    dcterms:description "The order system of a grocery chain that delivers chilled food to lockers."@en ;
+    ph:connectsThrough hub:carrierApi, hub:groceryAlerts .
+
+hub:groceryAlerts a ph:ExternalInterface ;
+    rdfs:label "Grocery alerts"@en ;
+    dcterms:description "A webhook through which ParcelHub tells the grocery chain that a chilled parcel is unsafe."@en ;
+    ph:protocol ph:https .
+
+hub:parcelHub ph:hasInterface hub:groceryAlerts .
+
+hub:deliverChilledParcel a ph:UseCase ;
+    rdfs:label "Deliver a chilled parcel"@en ;
+    ph:subject hub:parcelHub ;
+    ph:actor hub:groceryChain, hub:courier ;
+    ph:includes hub:deliverParcel ;
+    ph:objective "The parcel is in a chilled compartment, kept between 2 °C and 8 °C until the recipient collects it."@en .
+
+# ===========================================================================
+# Requirements. "Between 2 °C and 8 °C" is two requirements, one for each
+# limit.
+# ===========================================================================
+hub:SN-05 a ph:StakeholderNeed ;
+    dcterms:identifier "SN-05" ;
+    rdfs:label "Safe chilled food"@en ;
+    ph:statement "The grocery chain wants chilled food to reach the recipient cold, and to know when it cannot."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:stakeholder hub:groceryChain .
+
+hub:SR-08 a ph:SystemRequirement ;
+    dcterms:identifier "SR-08" ;
+    rdfs:label "Chilled minimum"@en ;
+    ph:statement "The system shall keep a chilled parcel at 2 °C or warmer."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:derivedFrom hub:SN-05 ;
+    ph:constrains ph:chilledTemperature ;
+    ph:minimum 2 .
+
+hub:SR-09 a ph:SystemRequirement ;
+    dcterms:identifier "SR-09" ;
+    rdfs:label "Chilled maximum"@en ;
+    ph:statement "The system shall keep a chilled parcel at 8 °C or colder."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:derivedFrom hub:SN-05 ;
+    ph:constrains ph:chilledTemperature ;
+    ph:maximum 8 .
+
+# An informal requirement, verified by a test.
+hub:SR-10 a ph:SystemRequirement ;
+    dcterms:identifier "SR-10" ;
+    rdfs:label "Unsafe parcel blocked"@en ;
+    ph:statement "The system shall refuse the pickup code of a chilled parcel that has been outside 2 °C to 8 °C for more than 15 minutes."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:derivedFrom hub:SN-05 .
+
+hub:SR-11 a ph:SystemRequirement ;
+    dcterms:identifier "SR-11" ;
+    rdfs:label "Unsafe parcel alert"@en ;
+    ph:statement "The system shall alert the grocery chain within 5 minutes after a chilled parcel becomes unsafe."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:derivedFrom hub:SN-05 ;
+    ph:constrains ph:unsafeAlertDelay ;
+    ph:maximum 300 .

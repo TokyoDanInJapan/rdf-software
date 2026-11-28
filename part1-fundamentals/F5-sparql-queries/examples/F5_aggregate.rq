@@ -1,0 +1,11 @@
+PREFIX ex:   <https://shop.example/ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# The number of services in each lifecycle stage.
+SELECT ?stage (COUNT(?service) AS ?services)
+WHERE {
+    ?service a ex:Service ;
+        ex:lifecycle ?stage .
+}
+GROUP BY ?stage
+ORDER BY DESC(?services) ?stage

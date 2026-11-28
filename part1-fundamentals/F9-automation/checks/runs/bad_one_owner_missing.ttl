@@ -1,0 +1,9 @@
+@prefix ex:   <https://shop.example/ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# A gate run for module F9: the wishlist service has no owner, so gate.py
+# exits with 1.
+
+ex:basketTeam a ex:Team ; rdfs:label "Basket team"@en .
+ex:orderHistory a ex:Service ; rdfs:label "Order history"@en ; ex:ownedBy ex:basketTeam ; ex:replicas 2 .
+ex:wishlist a ex:Service ; rdfs:label "Wishlist"@en ; ex:replicas 1 .

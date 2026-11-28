@@ -1,0 +1,11 @@
+@prefix ex:   <https://shop.example/ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# A gate run for module F9: every service has an owner, so gate.py exits with 0.
+
+ex:discoveryTeam a ex:Team ; rdfs:label "Discovery team"@en .
+ex:search a ex:Service ; rdfs:label "Search"@en ; ex:ownedBy ex:discoveryTeam ; ex:replicas 2 .
+ex:catalogue a ex:Service ; rdfs:label "Catalogue"@en ; ex:ownedBy ex:discoveryTeam ; ex:replicas 3 .
+
+# A team with no services is fine.
+ex:webTeam a ex:Team ; rdfs:label "Web team"@en .

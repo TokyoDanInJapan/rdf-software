@@ -1,0 +1,13 @@
+PREFIX ex:   <https://shop.example/ns#>
+PREFIX id:   <https://shop.example/id/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+# Every fact about the checkout service, with the graph that states it, who
+# made that graph and when.
+SELECT ?property ?value ?source ?agent ?time
+WHERE {
+    GRAPH ?source { id:checkout ?property ?value }
+    ?source prov:wasAttributedTo ?agent ;
+        prov:generatedAtTime ?time .
+}
+ORDER BY ?source ?property

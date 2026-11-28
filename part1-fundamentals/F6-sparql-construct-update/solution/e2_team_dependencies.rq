@@ -1,0 +1,11 @@
+PREFIX ex: <https://shop.example/ns#>
+
+# Exercise 2: one team depends on another when a service of the first team
+# depends on a service of the second.
+CONSTRUCT { ?teamA ex:teamDependsOn ?teamB }
+WHERE {
+    ?serviceA ex:ownedBy ?teamA ;
+        ex:dependsOn ?serviceB .
+    ?serviceB ex:ownedBy ?teamB .
+    FILTER (?teamA != ?teamB)
+}

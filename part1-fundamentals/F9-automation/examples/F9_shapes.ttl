@@ -1,0 +1,23 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <https://shop.example/ns#> .
+@prefix shp:  <https://shop.example/shapes#> .
+
+# Module F9 example shapes, for examples/F9_validate.py.
+
+shp:ServiceShape a sh:NodeShape ;
+    sh:targetClass ex:Service ;
+    sh:property [
+        sh:path ex:ownedBy ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class ex:Team ;
+        sh:message "A service needs exactly one owner, and the owner must be an ex:Team." ;
+    ] ;
+    sh:property [
+        sh:path ex:replicas ;
+        sh:minCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:message "A service needs a whole number of replicas, at least 1." ;
+    ] .

@@ -1,0 +1,10 @@
+PREFIX ex: <https://shop.example/ns#>
+
+# Exercise 2: one team depends on another when a service that the first team
+# owns depends on a service that the second team owns. Construct a triple
+#   ?teamA ex:teamDependsOn ?teamB
+# for each pair. Leave out a team that depends only on itself.
+CONSTRUCT { ?teamA ex:teamDependsOn ?teamB }
+WHERE {
+    # TODO
+}
