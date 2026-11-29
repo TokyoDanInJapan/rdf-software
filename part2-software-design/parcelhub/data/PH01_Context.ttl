@@ -22,12 +22,12 @@ hub:parcelHub a ph:System ;
 # ===========================================================================
 hub:carrierApi a ph:ExternalInterface ;
     rdfs:label "Carrier API"@en ;
-    dcterms:description "The API through which courier companies book, change and cancel compartments."@en ;
+    dcterms:description "The API through which courier companies book compartments. Module S5 adds cancellation in version 2."@en ;
     ph:protocol ph:https .
 
 hub:recipientApi a ph:ExternalInterface ;
     rdfs:label "Recipient API"@en ;
-    dcterms:description "The API that the recipient app uses to show parcels and pickup codes."@en ;
+    dcterms:description "The API that the recipient app uses to show parcels and their states. The pickup code arrives in a notification."@en ;
     ph:protocol ph:https .
 
 hub:touchPanel a ph:ExternalInterface ;

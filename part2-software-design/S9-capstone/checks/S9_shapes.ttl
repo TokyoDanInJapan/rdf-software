@@ -90,14 +90,14 @@ chk:TemperatureMonitorShape a sh:NodeShape ;
         sh:message "Step 5: the temperature monitor exhibits a state machine." ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Step 5: a state of the temperature monitor's state machine needs a 15-minute timeout for the unsafe rule: ph:after 0.25." ;
+        sh:message "Step 5: a state of the temperature monitor's state machine needs a timeout of at most 15 minutes for the unsafe rule: ph:after 0.25 or less." ;
         sh:prefixes chk: ;
         sh:select """
             SELECT $this
             WHERE {
                 FILTER NOT EXISTS {
                     $this ph:exhibits/ph:hasState/ph:transition/ph:after ?hours .
-                    FILTER (?hours = 0.25)
+                    FILTER (?hours > 0 && ?hours <= 0.25)
                 }
             }
         """ ;

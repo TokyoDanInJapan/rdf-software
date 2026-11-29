@@ -99,6 +99,20 @@ The transitions are blank nodes, so the Turtle reads like a transition table. A 
 the tools name it by its state, as in `[ph:transition of hub:compartmentReserved]`. Another file can add a transition
 to a state, in the same way as a stage to a chain in module S4. The exercise does this.
 
+A timeout can depend on a value elsewhere in the design. The access code service says how long a code is valid, SR-02
+limits that value, and the parcel lifecycle must use the same one. `ph:timeoutSetBy` names the component:
+
+```turtle
+[ ph:after 72 ; ph:timeoutSetBy hub:accessCodeService ; ph:to hub:parcelExpired ]
+```
+
+Rules check that the timeouts which a component sets add up to its `ph:codeExpiry`, and that every timeout to the expired
+state is one of them. `ph:expiryOf` marks that state. If someone changes one value, the check finds the difference. Without
+the rules, SR-02 would hold on paper while the parcel stayed in the locker for longer.
+
+The expired state also accepts a late collection. A locker that was offline at the moment of collection reports it when
+the link comes back, and the cloud may have expired the parcel in between.
+
 A state can also act while the object is in it:
 
 ```turtle
@@ -167,6 +181,8 @@ and a transition has one target. The following rules find gaps:
 | Unreachable step     | A step that no workflow reaches from its first step                   |
 | Offline workflow     | A step of an offline workflow that runs outside the locker            |
 | Competing timeouts   | A state with two timeouts, so that the longer one never fires (a warning) |
+| Timeout value        | Timeouts that do not add up to the code expiry that sets them, or an expiry that leads nowhere |
+| Clear-text code      | An event that brings a code in clear text to a component that does not send notifications |
 
 The unreachable-state rule is one property path. `ph:transition/ph:to` goes from a state, through one of its
 transitions, to the next state, and `*` repeats it:
@@ -246,21 +262,22 @@ TODOs:
 1. A door can jam. The file adds the event `hub:doorJammed`, which can occur while the door is open. Add the
    transitions that take the compartment out of service.
 2. A courier company can cancel a booking before the parcel is in the locker, with version 2 of the Carrier API from
-   module S5. Add the event `hub:bookingCancelled`.
+   module S5. Add the event `hub:bookingCancelled`, and the event `hub:cancellationNotice` that tells the recipient.
 3. Add the final state `hub:parcelCancelled` to the parcel lifecycle, and the transitions on the new event.
 4. Run the check. It reports that the architecture cannot carry the new event. Fix the architecture in your file.
 
 `python tools/check.py S6` applies the case study's rules up to this module, as [`checks/include.txt`](checks/include.txt)
-says, and the module's own checks. The starting file has 11 problems. When you add the event, the check finds new
+says, and the module's own checks. The starting file has 14 problems. When you add the event, the check finds new
 problems. It finds a state that does not handle the event, a state that nothing reaches, or an event that the
 architecture cannot carry.
 Fix them until the check passes. The solution is in [`solution/S6_behaviour.ttl`](solution/S6_behaviour.ttl).
 
 The SysML v2 course also adds a reminder to the parcel lifecycle, after 48 hours. In this course, that change needs an
-edit to the case study, because the 72-hour timeout of "In the locker" must move to the new state. Extension: add the
-reminder in a file of your own. Add an event `hub:reminderDue` for the notification service, a state
-`hub:parcelReminded`, and a 48-hour transition to the new state from "In the locker". Validate the graph with the behaviour shapes. The check warns that
-the 72-hour timeout never fires, and it finds that the booking service sends no events to the notification service.
+edit to the case study, because the 72 hours must split into 48 hours before the reminder and 24 hours after it. Extension:
+add the reminder in a copy of `PH05_Behaviour.ttl`. Add an event `hub:reminderDue` for the notification service, a state
+`hub:parcelReminded`, a 48-hour transition to the new state from "In the locker", and a 24-hour transition from there to
+"Expired". Both timeouts are set by the access code service, so they must add up to 72. Validate the graph with the
+behaviour shapes. They also find that the booking service sends no events to the notification service.
 
 ## Further reading
 

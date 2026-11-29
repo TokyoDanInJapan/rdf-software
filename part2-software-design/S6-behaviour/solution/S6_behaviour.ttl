@@ -22,13 +22,20 @@ hub:compartmentCollecting ph:transition [ ph:trigger hub:doorJammed ; ph:to hub:
 # TODO 2: A courier company can cancel a booking before the parcel is in the
 #         locker. Add the event hub:bookingCancelled. The booking service
 #         raises it and sends it directly to the locker fleet service, which
-#         relays it to the locker. It can occur in hub:parcelAnnounced and in
+#         relays it to the locker. Add a second event, hub:cancellationNotice,
+#         which the booking service sends directly to the notification service,
+#         so that the recipient hears of it too. The first event can occur in hub:parcelAnnounced and in
 #         hub:compartmentReserved.
 hub:bookingCancelled a ph:Event ;
     rdfs:label "Booking cancelled"@en ;
     ph:raisedBy hub:bookingService ;
     ph:receivedBy hub:lockerFleetService ;
     ph:canOccurIn hub:parcelAnnounced, hub:compartmentReserved .
+
+hub:cancellationNotice a ph:Event ;
+    rdfs:label "Cancellation notice"@en ;
+    ph:raisedBy hub:bookingService ;
+    ph:receivedBy hub:notificationService .
 
 # TODO 3: Add the final state hub:parcelCancelled to the parcel lifecycle.
 #         A cancelled booking ends the parcel lifecycle, and it makes the
@@ -44,4 +51,4 @@ hub:compartmentReserved ph:transition [ ph:trigger hub:bookingCancelled ; ph:to 
 
 # TODO 4: The check now reports that the architecture cannot carry the new
 #         event. Fix the architecture in this file.
-hub:bookingService ph:sendsEventsTo hub:lockerFleetService .
+hub:bookingService ph:sendsEventsTo hub:notificationService .

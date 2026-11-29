@@ -60,11 +60,14 @@ msg:ParcelInfo a sh:NodeShape ;
     sh:targetClass api:ParcelInfo ;
     sh:closed true ;
     sh:ignoredProperties ( rdf:type ) ;
-    sh:message "Parcel information has only bookingId, lockerId and pickupCode." ;
-    sh:property [ sh:path api:bookingId ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "Parcel information needs one bookingId." ] ;
-    sh:property [ sh:path api:lockerId ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "Parcel information needs one lockerId." ] ;
-    sh:property [ sh:path api:pickupCode ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[0-9]{6}$" ;
-        sh:message "The pickup code is six digits." ] .
+    sh:message "Parcel information has only bookingId, lockerId and parcelState." ;
+    sh:property [ sh:path api:bookingId ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "Parcel information needs one bookingId." ] ;
+    sh:property [ sh:path api:lockerId ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "Parcel information needs one lockerId." ] ;
+    sh:property [ sh:path api:parcelState ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( "announced" "inLocker" "collected" "expired" "returned" ) ;
+        sh:message "The state is announced, inLocker, collected, expired or returned." ] .
 
 msg:Notification a sh:NodeShape ;
     sh:targetClass api:Notification ;

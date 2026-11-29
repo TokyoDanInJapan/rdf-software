@@ -3,5 +3,5 @@
   "type": "ParcelInfo",
   "bookingId": "B-48213",
   "lockerId": "L-SHIBUYA-04",
-  "pickupCode": "482913"
+  "parcelState": "inLocker"
 }

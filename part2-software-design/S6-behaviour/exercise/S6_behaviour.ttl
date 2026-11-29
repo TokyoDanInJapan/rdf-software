@@ -20,7 +20,9 @@ hub:doorJammed a ph:Event ;
 # TODO 2: A courier company can cancel a booking before the parcel is in the
 #         locker. Add the event hub:bookingCancelled. The booking service
 #         raises it and sends it directly to the locker fleet service, which
-#         relays it to the locker. It can occur in hub:parcelAnnounced and in
+#         relays it to the locker. Add a second event, hub:cancellationNotice,
+#         which the booking service sends directly to the notification service,
+#         so that the recipient hears of it too. The first event can occur in hub:parcelAnnounced and in
 #         hub:compartmentReserved.
 
 # TODO 3: Add the final state hub:parcelCancelled to the parcel lifecycle.

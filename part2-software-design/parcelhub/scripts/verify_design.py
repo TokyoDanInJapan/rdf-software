@@ -108,7 +108,7 @@ def main() -> int:
               f"{claim['kind']} {claim['limit']}")
     for test in tests:
         verdict = test["verdict"] or "not run"
-        failed += verdict == "fail"
+        failed += verdict in ("fail", "error")
         print(f"{verdict:<8} {test['test']:<7} verifies {test['requirements']}")
     print(f"\n{len(claims)} claims, {len(tests)} test cases, {failed} failed")
 

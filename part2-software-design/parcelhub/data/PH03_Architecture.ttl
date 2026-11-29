@@ -134,13 +134,13 @@ hub:bookingService a ph:Component ;
     ph:layer ph:cloud ;
     ph:partOf hub:cloudBackend ;
     ph:calls hub:parcelDatabase ;
-    ph:sendsEventsTo hub:accessCodeService ;
+    ph:sendsEventsTo hub:accessCodeService, hub:lockerFleetService ;
     ph:availability 0.999 ;
     ph:processingTime 0.2 .
 
 hub:accessCodeService a ph:Component ;
     rdfs:label "Access code service"@en ;
-    dcterms:description "Generates pickup codes, stores only their hashes and enforces their expiry."@en ;
+    dcterms:description "Generates pickup codes, and sets how long they stay valid. Sends each code to the notification service and its hash to the locker fleet service, and stores only the hash."@en ;
     ph:componentKind ph:service ;
     ph:technology "Go" ;
     ph:ownedBy hub:securityTeam ;

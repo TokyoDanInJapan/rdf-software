@@ -87,7 +87,7 @@ hub:TC-07 a ph:TestCase ;
     ph:method ph:inspection ;
     ph:exercises hub:accessCodeService ;
     ph:verifies hub:SWR-03 ;
-    ph:procedure "Review the database schema, and search a production snapshot for codes in clear text."@en .
+    ph:procedure "Review the database schema, search a production snapshot for codes in clear text, and check that each hash has a salt of its own."@en .
 
 # ===========================================================================
 # Test runs of release 1.0, as PROV-O activities. A test runner writes these.

@@ -46,13 +46,17 @@ The messages are classes in their own vocabulary,
 api:ParcelInfo a rdfs:Class ;
     rdfs:subClassOf api:Message ;
     rdfs:label "parcel information"@en ;
-    rdfs:comment "One parcel that is waiting for the recipient, with its locker and pickup code."@en .
+    rdfs:comment "One parcel of the recipient, with its locker and its state. It cannot carry the pickup code, because ParcelHub stores only a hash."@en .
 
-api:pickupCode a rdf:Property ;
-    rdfs:label "pickup code"@en ;
+api:parcelState a rdf:Property ;
+    rdfs:label "parcel state"@en ;
     rdfs:domain api:Message ;
     rdfs:range xsd:string .
 ```
+
+Parcel information has no pickup code. SR-07 says that ParcelHub does not store codes in clear text, and nobody can turn a
+hash back into a code. The access code service sends each new code to the notification service, for the SMS to the
+recipient, and then keeps only the hash.
 
 This is the one exception to the rule of module S1 that every term lives in `PH00_Vocabulary.ttl`. The API vocabulary
 is published with the APIs, so the API partners depend on it, and it changes with the API versions, not with the design. A
@@ -69,13 +73,14 @@ msg:ParcelInfo a sh:NodeShape ;
     sh:targetClass api:ParcelInfo ;
     sh:closed true ;
     sh:ignoredProperties ( rdf:type ) ;
-    sh:message "Parcel information has only bookingId, lockerId and pickupCode." ;
-    sh:property [ sh:path api:bookingId ; sh:minCount 1 ; sh:maxCount 1 ;
+    sh:message "Parcel information has only bookingId, lockerId and parcelState." ;
+    sh:property [ sh:path api:bookingId ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
         sh:message "Parcel information needs one bookingId." ] ;
-    sh:property [ sh:path api:lockerId ; sh:minCount 1 ; sh:maxCount 1 ;
+    sh:property [ sh:path api:lockerId ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
         sh:message "Parcel information needs one lockerId." ] ;
-    sh:property [ sh:path api:pickupCode ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[0-9]{6}$" ;
-        sh:message "The pickup code is six digits." ] .
+    sh:property [ sh:path api:parcelState ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( "announced" "inLocker" "collected" "expired" "returned" ) ;
+        sh:message "The state is announced, inLocker, collected, expired or returned." ] .
 ```
 
 A closed contract catches fields that nobody agreed to. That matters most for personal data. A response that suddenly
@@ -117,7 +122,7 @@ The sample messages in [`../parcelhub/examples/`](../parcelhub/examples/) name i
   "@context": "../api/recipient-v1.context.jsonld",
   "type": "ParcelInfo",
   "bookingId": "B-48213",
-  "pickupCode": "48291",
+  "parcelState": "waiting",
   "recipientName": "Hanako Yamada"
 }
 ```
@@ -130,8 +135,8 @@ python tools/validate.py --shapes part2-software-design/parcelhub/shapes/PH04_Me
 
 ```text
 violation [a api:ParcelInfo] api:lockerId: Parcel information needs one lockerId.
-violation [a api:ParcelInfo] api:pickupCode: The pickup code is six digits.
-violation [a api:ParcelInfo] api:recipientName: Parcel information has only bookingId, lockerId and pickupCode.
+violation [a api:ParcelInfo] api:parcelState: The state is announced, inLocker, collected, expired or returned.
+violation [a api:ParcelInfo] api:recipientName: Parcel information has only bookingId, lockerId and parcelState.
 ```
 
 A message has no IRI of its own, so the tools name it by its type. A contract test in the API's own CI can run the same
@@ -149,7 +154,7 @@ Shapes are RDF, so a query can read them. [`queries/message-fields.rq`](../parce
 the contracts and lists every field of every message, whether it is required, and its rule.
 [`queries/interface-catalogue.rq`](../parcelhub/queries/interface-catalogue.rq) runs on the design and lists every
 interface with its provider, protocol, version and messages. Together they are the interface catalogue that the SysML
-v2 course generates with a script.
+v2 course proposes to generate.
 
 ## Worked example
 

@@ -44,6 +44,14 @@ chk:BookingCancelledShape a sh:NodeShape ;
     sh:property [ sh:path ph:canOccurIn ; sh:hasValue hub:compartmentReserved ;
         sh:message "A cancellation can occur while the compartment is reserved: ph:canOccurIn hub:compartmentReserved." ] .
 
+chk:CancellationNoticeShape a sh:NodeShape ;
+    sh:targetNode hub:cancellationNotice ;
+    sh:property [ sh:path rdf:type ; sh:hasValue ph:Event ; sh:message "hub:cancellationNotice is a ph:Event." ] ;
+    sh:property [ sh:path ph:raisedBy ; sh:hasValue hub:bookingService ;
+        sh:message "The booking service raises the cancellation notice." ] ;
+    sh:property [ sh:path ph:receivedBy ; sh:hasValue hub:notificationService ;
+        sh:message "The booking service sends the cancellation notice to hub:notificationService." ] .
+
 # TODO 3: the cancelled state, and where the cancellation leads.
 chk:ParcelCancelledShape a sh:NodeShape ;
     sh:targetNode hub:parcelCancelled ;

@@ -64,7 +64,7 @@ hub:SR-02 a ph:SystemRequirement ;
 hub:SR-03 a ph:SystemRequirement ;
     dcterms:identifier "SR-03" ;
     rdfs:label "Notification delay"@en ;
-    ph:statement "The system shall notify the recipient within 60 seconds after the courier closes the door."@en ;
+    ph:statement "The system shall notify the recipient within 60 seconds after the courier closes the door, if the locker is online."@en ;
     ph:appliesTo hub:parcelHub ;
     ph:derivedFrom hub:SN-02 ;
     ph:constrains ph:notificationDelay ;

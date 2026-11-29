@@ -71,6 +71,34 @@ phs:TeamShape a sh:NodeShape ;
 # ---------------------------------------------------------------------------
 # Chains
 # ---------------------------------------------------------------------------
+# A missing number must not make a total smaller, or a product larger.
+phs:SumStageShape a sh:NodeShape ;
+    sh:targetClass ph:Chain ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "{?name} is a stage of this chain, but has no {?missing}." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?name ?missing
+            WHERE {
+                $this ph:aggregation ?how ; ph:stage ?stage .
+                ?stage rdfs:label ?name .
+                BIND (IF(?how = ph:sum, "ph:processingTime", "ph:availability") AS ?missing)
+                FILTER (
+                    (?how = ph:sum && NOT EXISTS { ?stage ph:processingTime ?time }) ||
+                    (?how = ph:product && NOT EXISTS { ?stage ph:availability ?share })
+                )
+            }
+        """ ;
+    ] .
+
+# A component that keeps codes says how it keeps them. A missing statement is
+# not proof that it keeps hashes only.
+phs:CodeStoreShape a sh:NodeShape ;
+    sh:targetSubjectsOf ph:codeExpiry, ph:retention ;
+    sh:property [ sh:path ph:storesHashesOnly ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "A component that keeps pickup codes says whether it stores hashes only: ph:storesHashesOnly." ] .
+
 phs:ChainShape a sh:NodeShape ;
     sh:targetClass ph:Chain ;
     sh:property [ sh:path ph:stage ; sh:minCount 1 ; sh:class ph:Component ;

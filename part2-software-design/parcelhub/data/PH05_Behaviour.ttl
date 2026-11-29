@@ -127,7 +127,25 @@ hub:depositJoin a ph:Join ;
 # ===========================================================================
 hub:bookingConfirmed a ph:Event ;
     rdfs:label "Booking confirmed"@en ;
-    ph:raisedBy hub:bookingService .
+    dcterms:description "The locker fleet service relays it to the cloud connector of the locker."@en ;
+    ph:raisedBy hub:bookingService ;
+    ph:receivedBy hub:lockerFleetService .
+
+# The code in clear text goes to one service, which tells the recipient. The
+# hash goes to the locker, with the time at which the code expires, so that the
+# code cache can check the expiry without the cloud.
+hub:pickupCodeReady a ph:Event ;
+    rdfs:label "Pickup code ready"@en ;
+    ph:raisedBy hub:accessCodeService ;
+    ph:receivedBy hub:notificationService ;
+    ph:carriesClearTextCode true .
+
+hub:codeGenerated a ph:Event ;
+    rdfs:label "Code generated"@en ;
+    dcterms:description "Carries the booking, the hash of the code and the time at which the code expires."@en ;
+    ph:raisedBy hub:accessCodeService ;
+    ph:receivedBy hub:lockerFleetService ;
+    ph:carriesClearTextCode false .
 
 hub:courierAuthenticated a ph:Event ;
     rdfs:label "Courier authenticated"@en ;
@@ -144,7 +162,8 @@ hub:doorClosed a ph:Event ;
 
 hub:codeExpired a ph:Event ;
     rdfs:label "Code expired"@en ;
-    ph:raisedBy hub:accessCodeService ;
+    dcterms:description "The code cache knows when each code expires, so a locker also expires codes offline."@en ;
+    ph:raisedBy hub:codeCache ;
     ph:canOccurIn hub:compartmentOccupied .
 
 hub:returnCompleted a ph:Event ;
@@ -309,15 +328,23 @@ hub:parcelAnnounced a ph:State ;
     rdfs:label "Announced"@en ;
     ph:transition [ ph:trigger hub:depositReported ; ph:to hub:parcelInLocker ] .
 
-# The pickup code is valid for 72 hours, as SR-02 requires.
+# The access code service says how long a code is valid, and SR-02 limits that
+# value. Rules check that the timeout is the same. The booking service counts
+# from the time of the deposit in the report, so a late report does not make a
+# code valid for longer.
 hub:parcelInLocker a ph:State ;
     rdfs:label "In the locker"@en ;
     ph:transition [ ph:trigger hub:collectionReported ; ph:to hub:parcelCollected ] ,
-        [ ph:after 72 ; ph:to hub:parcelExpired ] .
+        [ ph:after 72 ; ph:timeoutSetBy hub:accessCodeService ; ph:to hub:parcelExpired ] .
 
+# A locker that was offline can report a collection after the cloud has expired
+# the parcel. The report has the time of the collection, and the locker checked
+# the code, so the collection counts.
 hub:parcelExpired a ph:State ;
     rdfs:label "Expired"@en ;
-    ph:transition [ ph:trigger hub:returnReported ; ph:to hub:parcelReturned ] .
+    ph:expiryOf hub:accessCodeService ;
+    ph:transition [ ph:trigger hub:returnReported ; ph:to hub:parcelReturned ] ,
+        [ ph:trigger hub:collectionReported ; ph:to hub:parcelCollected ] .
 
 hub:parcelCollected a ph:State ;
     rdfs:label "Collected"@en .

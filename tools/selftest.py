@@ -286,8 +286,8 @@ def test_s5_sample_messages_and_contracts() -> None:
     assert result.returncode == 1, result.stdout
     assert result.stdout.splitlines()[:3] == [
         "violation [a api:ParcelInfo] api:lockerId: Parcel information needs one lockerId.",
-        "violation [a api:ParcelInfo] api:pickupCode: The pickup code is six digits.",
-        "violation [a api:ParcelInfo] api:recipientName: Parcel information has only bookingId, lockerId and pickupCode.",
+        "violation [a api:ParcelInfo] api:parcelState: The state is announced, inLocker, collected, expired or returned.",
+        "violation [a api:ParcelInfo] api:recipientName: Parcel information has only bookingId, lockerId and parcelState.",
     ], result.stdout
 
 
@@ -342,6 +342,88 @@ def test_s6_behaviour_rules_find_each_gap() -> None:
         ], result.stdout
     finally:
         shutil.rmtree(folder)
+
+# Mistakes that a review found, which the first version of the rules let through: the file, the old text,
+# the new text, the shapes, and what the report must say. None means that the change is right.
+EXPIRY = "[ ph:after 72 ; ph:timeoutSetBy hub:accessCodeService ; ph:to hub:parcelExpired ]"
+MISTAKES = [
+    ("PH05_Behaviour", "ph:after 72", "ph:after 720", "PH05_Behaviour", "add up to 720 h, but its code expiry is 72 h"),
+    ("PH05_Behaviour", EXPIRY, "[ ph:after 720 ; ph:to hub:parcelExpired ]", "PH05_Behaviour", "does not set it"),
+    ("PH05_Behaviour", EXPIRY + " .", "[ ph:after 720 ; ph:to hub:parcelExpired ] .\n"
+     "hub:elsewhere ph:after 72 ; ph:timeoutSetBy hub:accessCodeService .", "PH05_Behaviour",
+     "Only a transition of a state can have a ph:timeoutSetBy."),
+    ("PH05_Behaviour", "ph:timeoutSetBy hub:accessCodeService", "ph:timeoutSetBy hub:bookingService", "PH05_Behaviour",
+     "needs a ph:codeExpiry"),
+    ("PH05_Behaviour", "    ph:expiryOf hub:accessCodeService ;\n", "", "PH05_Behaviour", "A code expiry leads to a state"),
+    # Another wait in the same lifecycle adds to the total, and a bound timeout elsewhere hides a shorter one.
+    ("PH05_Behaviour", EXPIRY + " .", "[ ph:after 720 ; ph:to hub:parcelWaiting ] .\n"
+     "hub:parcelLifecycle ph:hasState hub:parcelWaiting .\nhub:parcelWaiting a ph:State ; rdfs:label \"Waiting\"@en ;\n"
+     "    ph:transition " + EXPIRY + " .", "PH05_Behaviour", "has a timeout that Access code service does not set"),
+    ("PH05_Behaviour", "[ ph:after 24 ; ph:to hub:compartmentAvailable ]",
+     "[ ph:after 24 ; ph:timeoutSetBy hub:accessCodeService ; ph:to hub:compartmentAvailable ]", "PH05_Behaviour",
+     "it is in another state machine"),
+    # A reminder splits the 72 hours in two.
+    ("PH05_Behaviour", EXPIRY + " .", "[ ph:after 48 ; ph:timeoutSetBy hub:accessCodeService ; ph:to hub:parcelReminded ] .\n"
+     "hub:parcelLifecycle ph:hasState hub:parcelReminded .\nhub:parcelReminded a ph:State ; rdfs:label \"Reminded\"@en ;\n"
+     "    ph:transition [ ph:trigger hub:collectionReported ; ph:to hub:parcelCollected ] ,\n"
+     "        [ ph:after 24 ; ph:timeoutSetBy hub:accessCodeService ; ph:to hub:parcelExpired ] .", "PH05_Behaviour", None),
+    ("PH05_Behaviour", "ph:receivedBy hub:notificationService ;\n    ph:carriesClearTextCode true",
+     "ph:receivedBy hub:lockerFleetService ;\n    ph:carriesClearTextCode true", "PH05_Behaviour",
+     "it can go only to a component that sends notifications"),
+    ("PH05_Behaviour", "ph:carriesClearTextCode true", "ph:carriesClearTextCode false", "PH05_Behaviour",
+     "no event brings a code to Notification service"),
+    ("PH03_Architecture", "ph:sendsEventsTo hub:notificationService, hub:lockerFleetService",
+     "ph:sendsEventsTo hub:lockerFleetService", "PH05_Behaviour", "sends this event to Notification service"),
+    ("PH03_Architecture", "    ph:processingTime 0.8 ;\n", "", "PH03_Architecture", "Door driver is a stage of this chain"),
+    ("PH03_Architecture", "    ph:retention 72 ;\n    ph:storesHashesOnly true ;", "    ph:retention 72 ;", "PH03_Architecture",
+     "says whether it stores hashes only"),
+    ("PH07_Verification", "ph:measuredValue 1.12", "ph:measuredValue 2.0", "PH07_Verification", "2.0 misses the limit of SWR-02"),
+]
+
+
+def test_rules_find_the_mistakes_of_the_review() -> None:
+    """Each mistake is reported, and the right change passes."""
+    for name, old, new, shapes, expected in MISTAKES:
+        text = (CASE / f"data/{name}.ttl").read_text(encoding="utf-8")
+        assert old in text, f"{name} has no {old!r}"
+        others = sorted(str(f) for f in (CASE / "data").glob("*.ttl") if f.stem != name)
+        folder = pathlib.Path(tempfile.mkdtemp(prefix="selftest-"))
+        try:
+            (folder / f"{name}.ttl").write_text(text.replace(old, new, 1), encoding="utf-8")
+            result = run("tools/validate.py", "--shapes", str(CASE / f"shapes/{shapes}.shapes.ttl"),
+                         *others, str(folder / f"{name}.ttl"))
+            if expected is None:
+                assert result.returncode == 0, new + ": " + result.stdout
+            else:
+                assert result.returncode == 1 and expected in result.stdout, f"{expected}: {result.stdout}"
+        finally:
+            shutil.rmtree(folder)
+
+
+def test_a_smaller_board_cannot_keep_its_budget() -> None:
+    text = (CASE / "data/PH06_Deployment.ttl").read_text(encoding="utf-8")
+    others = sorted(str(f) for f in (CASE / "data").glob("*.ttl") if f.name != "PH06_Deployment.ttl")
+    folder = pathlib.Path(tempfile.mkdtemp(prefix="selftest-"))
+    try:
+        (folder / "PH06_Deployment.ttl").write_text(text.replace("ph:memory 512", "ph:memory 256", 1), encoding="utf-8")
+        result = run("tools/validate.py", "--each-graph", "--shapes", str(CASE / "shapes/PH06_Deployment.shapes.ttl"),
+                     *others, str(folder / "PH06_Deployment.ttl"), *(str(f) for f in sorted((CASE / "variants").glob("*.trig"))),
+                     *(str(f) for f in sorted((CASE / "sbom").glob("*.jsonld"))))
+        assert result.returncode == 1 and "more than half of the 256 MiB" in result.stdout, result.stdout
+    finally:
+        shutil.rmtree(folder)
+
+
+def test_messages_need_text_identifiers() -> None:
+    text = (CASE / "examples/parcel-info.jsonld").read_text(encoding="utf-8")
+    path = CASE / "examples/selftest-numeric.jsonld"
+    try:
+        path.write_text(text.replace('"B-48213"', "48213"), encoding="utf-8")
+        result = run("tools/validate.py", "--shapes", str(CASE / "shapes/PH04_Messages.shapes.ttl"), str(path))
+        assert result.returncode == 1 and "needs one bookingId" in result.stdout, result.stdout
+    finally:
+        path.unlink(missing_ok=True)
+
 
 def test_s7_sbom_is_the_output_of_its_generator() -> None:
     """The SBOM in parcelhub/sbom/ is exactly what generate_sbom.py writes, with the arguments in its docstring."""
@@ -436,16 +518,16 @@ def test_s8_verification_script_checks_every_claim() -> None:
         shutil.rmtree(folder)
 
 def test_s9_reference_design_passes_the_verification_script() -> None:
-    """A new chain gives the capstone's SR-11 a value, and the claims without one say so."""
+    """A new chain gives the capstone's SR-12 a value, and the claims without one say so."""
     files = sorted(str(f) for f in (CASE / "data").glob("*.ttl"))
     files += sorted(str(f) for f in (S9 / "solution").iterdir() if f.suffix in (".ttl", ".trig"))
     result = run(str(CASE / "scripts/verify_design.py"), *files)
     assert result.returncode == 0, result.stdout + result.stderr
     lines = result.stdout.splitlines()
-    for expected in ("holds    SR-11   ParcelHub: 2.25, at most 300",
-                     "no value SR-08   ParcelHub: ?, at least 2",
+    for expected in ("holds    SR-12   ParcelHub: 2.25, at most 300",
+                     "no value SR-09   ParcelHub: ?, at least 2",
                      "holds    SWR-05  Temperature monitor: 30, at most 60",
-                     "not run  TC-09   verifies SR-10"):
+                     "not run  TC-11   verifies SR-11"):
         assert expected in lines, f"{expected!r} not in:\n{result.stdout}"
 
 def main() -> int:

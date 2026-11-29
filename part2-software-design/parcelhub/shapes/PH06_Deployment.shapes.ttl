@@ -129,6 +129,25 @@ phs:ConfigurationShape a sh:NodeShape ;
         """ ;
     ] .
 
+# A budget leaves at least half of the memory free. Without this rule, a
+# smaller board could keep its old budget.
+phs:MemoryBudgetShape a sh:NodeShape ;
+    sh:targetSubjectsOf ph:memoryBudget ;
+    sh:property [ sh:path ph:memory ; sh:minCount 1 ; sh:message "A platform with a budget states its memory: ph:memory." ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The budget is {?budget} MiB, which is more than half of the {?memory} MiB." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?budget ?memory
+            WHERE {
+                $this ph:memoryBudget ?budget ;
+                    ph:memory ?memory .
+                FILTER (2 * ?budget > ?memory)
+            }
+        """ ;
+    ] .
+
 # A check of the deployment rules needs a configuration.
 phs:SomeConfigurationShape a sh:NodeShape ;
     sh:targetNode hub:parcelHub ;

@@ -11,6 +11,7 @@
 # not handle.
 
 phs: sh:declare [ sh:prefix "ph" ; sh:namespace "https://parcelhub.example/ns#"^^xsd:anyURI ] ,
+    [ sh:prefix "api" ; sh:namespace "https://parcelhub.example/api/"^^xsd:anyURI ] ,
     [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] .
 
 # ===========================================================================
@@ -179,6 +180,106 @@ phs:TransitionShape a sh:NodeShape ;
     ) ;
     sh:message "A transition needs a ph:trigger or a ph:after, but not both." .
 
+# The timeouts that a component sets follow one another, such as a wait before
+# a reminder and a wait after it. Their sum is the code expiry of the component,
+# so that a requirement on the value also covers the behaviour.
+phs:TimeoutValueShape a sh:NodeShape ;
+    sh:targetSubjectsOf ph:timeoutSetBy ;
+    sh:property [ sh:path ph:timeoutSetBy ; sh:maxCount 1 ; sh:class ph:Component ;
+        sh:message "One component sets a timeout: ph:timeoutSetBy names a ph:Component." ] ;
+    sh:property [ sh:path ph:after ; sh:minCount 1 ; sh:message "A transition with ph:timeoutSetBy needs a ph:after." ] ;
+    sh:property [ sh:path ( ph:timeoutSetBy ph:codeExpiry ) ; sh:minCount 1 ;
+        sh:message "The component that sets a timeout needs a ph:codeExpiry." ] ;
+    sh:property [ sh:path [ sh:inversePath ph:transition ] ; sh:minCount 1 ;
+        sh:message "Only a transition of a state can have a ph:timeoutSetBy." ] .
+
+phs:CodeExpiryShape a sh:NodeShape ;
+    sh:targetSubjectsOf ph:codeExpiry ;
+    sh:property [ sh:path [ sh:inversePath ph:expiryOf ] ; sh:minCount 1 ; sh:class ph:State ;
+        sh:message "A code expiry leads to a state: add ph:expiryOf to the state of an expired parcel." ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The timeouts that this component sets add up to {?total} h, but its code expiry is {?expiry} h." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?total ?expiry
+            WHERE {
+                $this ph:codeExpiry ?expiry .
+                {
+                    SELECT $this (SUM(?hours) AS ?total)
+                    WHERE { ?state ph:transition ?t . ?t ph:timeoutSetBy $this ; ph:after ?hours }
+                    GROUP BY $this
+                }
+                FILTER (?total != ?expiry)
+            }
+        """ ;
+    ] .
+
+# Every timeout that leads to the expired state is one that the component sets.
+phs:ExpiryStateShape a sh:NodeShape ;
+    sh:targetSubjectsOf ph:expiryOf ;
+    sh:property [ sh:path ph:expiryOf ; sh:maxCount 1 ; sh:class ph:Component ;
+        sh:message "A state is the expiry of one ph:Component." ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A timeout of '{?source}' leads here, but {?name} does not set it: add ph:timeoutSetBy." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?source ?name
+            WHERE {
+                $this ph:expiryOf ?component .
+                ?component rdfs:label ?name .
+                ?state ph:transition ?t ; rdfs:label ?source .
+                ?t ph:to $this ; ph:after ?hours .
+                FILTER NOT EXISTS { ?t ph:timeoutSetBy ?component }
+            }
+        """ ;
+    ] ;
+    # The expiry is the only clock of its state machine. Another wait in it would
+    # add to the total, and a bound timeout elsewhere would hide a shorter one.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "'{?source}' is in the same state machine and has a timeout that {?name} does not set." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?source ?name
+            WHERE {
+                $this ph:expiryOf ?component ; ^ph:hasState ?machine .
+                ?component rdfs:label ?name .
+                ?machine ph:hasState ?state .
+                ?state rdfs:label ?source ; ph:transition ?t .
+                ?t ph:after ?hours .
+                FILTER NOT EXISTS { ?t ph:timeoutSetBy ?component }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "'{?source}' has a timeout that {?name} sets, but it is in another state machine." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?source ?name
+            WHERE {
+                $this ph:expiryOf ?component .
+                ?component rdfs:label ?name .
+                ?state rdfs:label ?source ; ph:transition/ph:timeoutSetBy ?component .
+                FILTER NOT EXISTS { ?machine ph:hasState $this, ?state }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "No timeout leads to this state, so nothing ever expires." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                $this ph:expiryOf ?component .
+                FILTER NOT EXISTS { ?t ph:to $this ; ph:after ?hours ; ph:timeoutSetBy ?component }
+            }
+        """ ;
+    ] .
+
 # Two timeouts on one state: the shorter one always fires first.
 phs:CompetingTimeoutShape a sh:NodeShape ;
     sh:targetClass ph:State ;
@@ -234,6 +335,43 @@ phs:EventShape a sh:NodeShape ;
                 ?to rdfs:label ?toName .
                 FILTER (?from != ?to)
                 FILTER NOT EXISTS { ?from ph:dependsOn|ph:calls|ph:sendsEventsTo ?to }
+            }
+        """ ;
+    ] .
+
+# An event that carries a code in clear text goes only to the component that
+# tells the recipient.
+phs:ClearTextCodeShape a sh:NodeShape ;
+    sh:targetSubjectsOf ph:carriesClearTextCode ;
+    sh:property [ sh:path ph:carriesClearTextCode ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "ph:carriesClearTextCode is true or false." ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "This event carries a code in clear text, so it can go only to a component that sends notifications." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                $this ph:carriesClearTextCode true .
+                FILTER NOT EXISTS { $this ph:receivedBy/^ph:providedBy/ph:sends api:Notification }
+            }
+        """ ;
+    ] .
+
+# The component that sends notifications must get the code from somewhere.
+phs:NotificationSourceShape a sh:NodeShape ;
+    sh:targetSubjectsOf ph:providedBy ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Notifications carry the pickup code, but no event brings a code to {?name}." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?name
+            WHERE {
+                $this ph:sends api:Notification ;
+                    ph:providedBy ?component .
+                ?component rdfs:label ?name .
+                FILTER NOT EXISTS { ?event ph:receivedBy ?component ; ph:carriesClearTextCode true }
             }
         """ ;
     ] .

@@ -37,7 +37,8 @@ Use two IRIs from this brief, so that the checker can find your work: `hub:groce
 - Start from the need and the system requirements. They decide what the rest of the graph must show.
 - "Between 2 °C and 8 °C" is two requirements, each with one limit. `unit:DEG_C` is the QUDT unit for degrees
   Celsius.
-- `ph:after` is in hours, so 15 minutes is `ph:after 0.25`.
+- `ph:after` is in hours, so 15 minutes is `ph:after 0.25`. A sensor reading comes late by up to one sampling interval, so a
+  shorter timeout can be right.
 - Ask where the decision "this parcel is unsafe" is made. If the locker makes the decision, the rule works offline. If the
   cloud makes the decision, the locker must report every reading. Record your choice and the reason in your review file.
 - A new variation point is a decision that every configuration must make. The city and campus networks must select an

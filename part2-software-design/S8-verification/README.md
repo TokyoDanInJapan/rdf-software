@@ -217,5 +217,5 @@ also computes the product for a component's share of the chain.
 - [PROV-O: the PROV ontology](https://www.w3.org/TR/prov-o/)
 - [SPARQL 1.1 aggregates](https://www.w3.org/TR/sparql11-query/#aggregates), with the list of aggregate functions
 - [actions/upload-artifact](https://github.com/actions/upload-artifact), the action that keeps the report
-- Module S8 of the [SysML v2 course](https://github.com/TokyoDanInJapan/sysml-software), where the same claims are
-  checked in the model
+- Module S8 of the [SysML v2 course](https://github.com/TokyoDanInJapan/sysml-software), where the model
+  holds the same claims and a review checks them

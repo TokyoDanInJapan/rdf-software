@@ -174,7 +174,8 @@ python tools/query.py part2-software-design/parcelhub/queries/design-values.rq $
 
 ## Exercise
 
-Security wants an audit log of every booking and every code that the system issues. Open
+Security wants an audit log of every booking and of the issue of every code. The log keeps the hash of a code, never the
+code. Each event waits until the log has written it, so the log is a stage on the notification path. Open
 [`exercise/S4_audit_log.ttl`](exercise/S4_audit_log.ttl), which adds to the case study, and complete the three TODOs:
 
 1. Add the component `hub:auditLogService`.

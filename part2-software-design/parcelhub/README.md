@@ -6,7 +6,9 @@ system and the method.
 
 The graph has the same design values as the ParcelHub model of the companion course,
 [Designing Software-Based Systems with SysML v2](https://github.com/TokyoDanInJapan/sysml-software), so the two courses
-reach the same results.
+reach the same values. Some design choices and the recorded evidence differ, as the
+[table in the UML course](https://github.com/TokyoDanInJapan/uml-software/blob/main/part2-software-design/parcelhub/README.md#differences-from-the-companion-courses)
+shows. The test runs in the graph are examples.
 
 ## Files
 
@@ -103,9 +105,19 @@ The design gives these values, as in the SysML v2 course:
 
 | Requirement               | Limit          | Design value | Where it comes from                                   |
 | ------------------------- | -------------- | ------------ | ----------------------------------------------------- |
-| SR-02 Code validity       | at most 72 h   | 72 h         | `ph:codeExpiry` of the access code service            |
+| SR-02 Code validity       | at most 72 h   | 72 h         | `ph:codeExpiry` of the access code service, which also sets the timeout of the parcel lifecycle |
 | SR-03 Notification delay  | at most 60 s   | 20.6 s       | Sum over `hub:notificationChain`                      |
 | SR-04 Door open latency   | at most 2 s    | 1.02 s       | Sum over `hub:unlockChain`                            |
 | SR-05 Offline operation   | at least 24 h  | 72 h         | `ph:retention` of the code cache                      |
 | SR-06 API availability    | at least 0.995 | about 0.9984 | Product over `hub:apiChain`, by `scripts/verify_design.py` |
 | SR-07 No clear-text codes | false          | false        | `ph:storesHashesOnly` of every component that has it  |
+
+## What the model leaves out
+
+The case study stays small enough to teach. A real design needs more:
+
+- Duplicate and reordered reports. The events carry the time at which they happened, but no model says how to handle a report that arrives twice.
+- The clock of a locker. A code expires offline by the clock of the locker, and no model limits the drift.
+- Transport. The computed delays leave out MQTT, the event bus and retries. SR-03 applies while the locker is online.
+- Proof of salted hashes. The design states that the stores keep only hashes. TC-07 inspects the salts.
+- The audit log of module S4 delays each event until it is written. The model has the delay, and no acknowledgement message.

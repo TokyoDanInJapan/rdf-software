@@ -15,6 +15,7 @@
 # parcelhub/scripts/verify_design.py makes.
 
 phs: sh:declare [ sh:prefix "ph" ; sh:namespace "https://parcelhub.example/ns#"^^xsd:anyURI ] ,
+    [ sh:prefix "prov" ; sh:namespace "http://www.w3.org/ns/prov#"^^xsd:anyURI ] ,
     [ sh:prefix "dcterms" ; sh:namespace "http://purl.org/dc/terms/"^^xsd:anyURI ] ,
     [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] .
 
@@ -138,4 +139,22 @@ phs:TestRunShape a sh:NodeShape ;
         sh:qualifiedMinCount 1 ;
         sh:message "A test run has one ph:verdict from ph:Verdicts." ] ;
     sh:property [ sh:path prov:endedAtTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
-        sh:message "A test run has one prov:endedAtTime, an xsd:dateTime." ] .
+        sh:message "A test run has one prov:endedAtTime, an xsd:dateTime." ] ;
+    # A passed run with a measurement meets the limit that it verifies.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The verdict is pass, but {?value} misses the limit of {?id}." ;
+        sh:prefixes phs: ;
+        sh:select """
+            SELECT $this ?value ?id
+            WHERE {
+                $this ph:verdict ph:pass ;
+                    ph:measuredValue ?value ;
+                    prov:used/ph:verifies ?requirement .
+                ?requirement dcterms:identifier ?id .
+                OPTIONAL { ?requirement ph:maximum ?max }
+                OPTIONAL { ?requirement ph:minimum ?min }
+                FILTER ((BOUND(?max) && ?value > ?max) || (BOUND(?min) && ?value < ?min))
+            }
+        """ ;
+    ] .

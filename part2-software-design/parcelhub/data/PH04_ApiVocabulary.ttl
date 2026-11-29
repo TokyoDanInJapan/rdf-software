@@ -33,12 +33,12 @@ api:BookingResponse a rdfs:Class ;
 api:ParcelQuery a rdfs:Class ;
     rdfs:subClassOf api:Message ;
     rdfs:label "parcel query"@en ;
-    rdfs:comment "The recipient app asks for the parcels that are waiting for a phone number."@en .
+    rdfs:comment "The recipient app asks for the parcels of a phone number."@en .
 
 api:ParcelInfo a rdfs:Class ;
     rdfs:subClassOf api:Message ;
     rdfs:label "parcel information"@en ;
-    rdfs:comment "One parcel that is waiting for the recipient, with its locker and pickup code."@en .
+    rdfs:comment "One parcel of the recipient, with its locker and its state. It cannot carry the pickup code, because ParcelHub stores only a hash."@en .
 
 api:Notification a rdfs:Class ;
     rdfs:subClassOf api:Message ;
@@ -106,9 +106,9 @@ api:compartmentNumber a rdf:Property ;
     rdfs:domain api:Message ;
     rdfs:range xsd:integer .
 
-api:pickupCode a rdf:Property ;
-    rdfs:label "pickup code"@en ;
-    rdfs:comment "The six-digit code that opens the compartment. ParcelHub sends it to the recipient and stores only its hash."@en ;
+api:parcelState a rdf:Property ;
+    rdfs:label "parcel state"@en ;
+    rdfs:comment "The state of the parcel: announced, inLocker, collected, expired or returned. The API no longer lists a cancelled booking."@en ;
     rdfs:domain api:Message ;
     rdfs:range xsd:string .
 

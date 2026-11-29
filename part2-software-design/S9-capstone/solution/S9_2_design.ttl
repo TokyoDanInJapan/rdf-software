@@ -69,7 +69,8 @@ hub:coldChainService a ph:Component ;
 hub:lockerFleetService ph:sendsEventsTo hub:coldChainService .
 
 # The temperature monitor, the fleet service, then the cold chain service and
-# the webhook: 0.05 + 0.1 + 0.1 + 2 = 2.25 s, against 300 s in SR-11.
+# the webhook: 0.05 + 0.1 + 0.1 + 2 = 2.25 s, against 300 s in SR-12. The sum
+# holds while the locker is online. It leaves out the MQTT transit.
 hub:unsafeAlertChain a ph:Chain ;
     rdfs:label "Unsafe parcel alert path"@en ;
     ph:determines ph:unsafeAlertDelay ;
@@ -87,7 +88,9 @@ hub:groceryAlerts ph:providedBy hub:coldChainService ;
 
 # ===========================================================================
 # Behaviour: the lifecycle of a chilled parcel, kept by the temperature
-# monitor. 15 minutes is 0.25 hours, the unit of ph:after.
+# monitor. A breach can start 30 seconds
+# before the reading that shows it, so the timeout is 0.23 hours (13.8 minutes), in
+# the unit of ph:after. That is 14.3 minutes in all, without the processing time.
 # ===========================================================================
 hub:temperatureMonitor ph:exhibits hub:chilledParcelLifecycle .
 
@@ -101,25 +104,32 @@ hub:chilledParcelLifecycle a ph:StateMachine ;
 hub:chilledInRange a ph:State ;
     rdfs:label "In range"@en ;
     ph:transition [ ph:trigger hub:temperatureOutOfRange ; ph:to hub:chilledOutOfRange ] ,
-        [ ph:trigger hub:codeAccepted ; ph:to hub:chilledCollected ] .
+        [ ph:trigger hub:collectionCompleted ; ph:to hub:chilledCollected ] .
 
-# A recipient may still collect the parcel in the first 15 minutes.
+# A recipient may still collect the parcel before the timeout. The lifecycle ends
+# only when the parcel is out, not when the code is accepted.
 hub:chilledOutOfRange a ph:State ;
     rdfs:label "Out of range"@en ;
     ph:transition [ ph:trigger hub:temperatureBackInRange ; ph:to hub:chilledInRange ] ,
-        [ ph:trigger hub:codeAccepted ; ph:to hub:chilledCollected ] ,
-        [ ph:after 0.25 ; ph:emits hub:parcelUnsafe ; ph:to hub:chilledUnsafe ] .
+        [ ph:trigger hub:collectionCompleted ; ph:to hub:chilledCollected ] ,
+        [ ph:after 0.23 ; ph:emits hub:parcelUnsafe ; ph:to hub:chilledUnsafe ] .
 
 # The code is blocked, so the courier takes the parcel back.
 hub:chilledUnsafe a ph:State ;
     rdfs:label "Unsafe"@en ;
-    ph:transition [ ph:trigger hub:returnCompleted ; ph:to hub:chilledReturned ] .
+    ph:transition [ ph:trigger hub:returnCompleted ; ph:to hub:chilledReturned ] ,
+        [ ph:trigger hub:collectionCompleted ; ph:to hub:chilledCollected ] .
 
 hub:chilledCollected a ph:State ;
     rdfs:label "Collected"@en .
 
 hub:chilledReturned a ph:State ;
     rdfs:label "Returned"@en .
+
+# The door has closed after a collection, and the parcel is out.
+hub:collectionCompleted a ph:Event ;
+    rdfs:label "Collection completed"@en ;
+    ph:raisedBy hub:compartmentManager .
 
 hub:temperatureOutOfRange a ph:Event ;
     rdfs:label "Temperature out of range"@en ;
@@ -133,11 +143,49 @@ hub:temperatureBackInRange a ph:Event ;
 
 # Blocking the code in the cache refuses it at the next attempt, offline
 # too. The collection workflow needs no change: its decision already refuses
-# a code that is not in the cache.
+# a code that the cache does not accept.
 hub:parcelUnsafe a ph:Event ;
     rdfs:label "Parcel unsafe"@en ;
     ph:raisedBy hub:temperatureMonitor ;
-    ph:receivedBy hub:codeCache .
+    ph:receivedBy hub:codeCache ;
+    ph:canOccurIn hub:cachedCodeValid .
+
+# What the event does in the cache. A blocked code stays blocked when the locker
+# synchronises, because the cache keeps the state with the entry.
+hub:codeCache ph:exhibits hub:cachedCodeLifecycle .
+
+hub:cachedCodeLifecycle a ph:StateMachine ;
+    rdfs:label "Cached code lifecycle"@en ;
+    ph:initialState hub:cachedCodeValid ;
+    ph:hasState hub:cachedCodeValid, hub:cachedCodeBlocked, hub:cachedCodeRemoved ;
+    ph:finalState hub:cachedCodeRemoved .
+
+hub:cachedCodeValid a ph:State ;
+    rdfs:label "Valid"@en ;
+    ph:transition [ ph:trigger hub:parcelUnsafe ; ph:to hub:cachedCodeBlocked ] ,
+        [ ph:trigger hub:collectionCompleted ; ph:to hub:cachedCodeRemoved ] ,
+        [ ph:trigger hub:codeExpired ; ph:to hub:cachedCodeRemoved ] .
+
+# The cache refuses a blocked code. A door that was already open can still close.
+hub:cachedCodeBlocked a ph:State ;
+    rdfs:label "Blocked"@en ;
+    ph:transition [ ph:trigger hub:returnCompleted ; ph:to hub:cachedCodeRemoved ] ,
+        [ ph:trigger hub:collectionCompleted ; ph:to hub:cachedCodeRemoved ] .
+
+hub:cachedCodeRemoved a ph:State ;
+    rdfs:label "Removed"@en .
+
+# The alert, step by step. The cloud connector queues the report while the
+# locker is offline.
+hub:unsafeParcelQueued a ph:Event ;
+    rdfs:label "Unsafe parcel queued"@en ;
+    ph:raisedBy hub:temperatureMonitor ;
+    ph:receivedBy hub:cloudConnector .
+
+hub:unsafeParcelSent a ph:Event ;
+    rdfs:label "Unsafe parcel sent"@en ;
+    ph:raisedBy hub:cloudConnector ;
+    ph:receivedBy hub:lockerFleetService .
 
 hub:unsafeParcelReported a ph:Event ;
     rdfs:label "Unsafe parcel reported"@en ;

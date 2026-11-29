@@ -666,6 +666,24 @@ ph:after a rdf:Property ;
     rdfs:range xsd:decimal ;
     qudt:hasUnit unit:HR .
 
+ph:timeoutSetBy a rdf:Property ;
+    rdfs:label "timeout set by"@en ;
+    rdfs:comment "The component whose ph:codeExpiry sets the ph:after of the transition. If it sets several, they follow one another and add up to the expiry."@en ;
+    rdfs:domain rdfs:Resource ;
+    rdfs:range ph:Component .
+
+ph:expiryOf a rdf:Property ;
+    rdfs:label "expiry of"@en ;
+    rdfs:comment "The component whose ph:codeExpiry leads to this state."@en ;
+    rdfs:domain ph:State ;
+    rdfs:range ph:Component .
+
+ph:carriesClearTextCode a rdf:Property ;
+    rdfs:label "carries clear-text code"@en ;
+    rdfs:comment "True if the event carries a pickup code in clear text, and false if it carries only the hash."@en ;
+    rdfs:domain ph:Event ;
+    rdfs:range xsd:boolean .
+
 ph:emits a rdf:Property ;
     rdfs:label "emits"@en ;
     rdfs:comment "An event that the transition raises when it fires, such as a command to another component."@en ;

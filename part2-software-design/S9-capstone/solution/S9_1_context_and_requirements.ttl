@@ -55,44 +55,44 @@ hub:deliverChilledParcel a ph:UseCase ;
 # Requirements. "Between 2 °C and 8 °C" is two requirements, one for each
 # limit.
 # ===========================================================================
-hub:SN-05 a ph:StakeholderNeed ;
-    dcterms:identifier "SN-05" ;
+hub:SN-06 a ph:StakeholderNeed ;
+    dcterms:identifier "SN-06" ;
     rdfs:label "Safe chilled food"@en ;
     ph:statement "The grocery chain wants chilled food to reach the recipient cold, and to know when it cannot."@en ;
     ph:appliesTo hub:parcelHub ;
     ph:stakeholder hub:groceryChain .
 
-hub:SR-08 a ph:SystemRequirement ;
-    dcterms:identifier "SR-08" ;
+hub:SR-09 a ph:SystemRequirement ;
+    dcterms:identifier "SR-09" ;
     rdfs:label "Chilled minimum"@en ;
     ph:statement "The system shall keep a chilled parcel at 2 °C or warmer."@en ;
     ph:appliesTo hub:parcelHub ;
-    ph:derivedFrom hub:SN-05 ;
+    ph:derivedFrom hub:SN-06 ;
     ph:constrains ph:chilledTemperature ;
     ph:minimum 2 .
 
-hub:SR-09 a ph:SystemRequirement ;
-    dcterms:identifier "SR-09" ;
+hub:SR-10 a ph:SystemRequirement ;
+    dcterms:identifier "SR-10" ;
     rdfs:label "Chilled maximum"@en ;
     ph:statement "The system shall keep a chilled parcel at 8 °C or colder."@en ;
     ph:appliesTo hub:parcelHub ;
-    ph:derivedFrom hub:SN-05 ;
+    ph:derivedFrom hub:SN-06 ;
     ph:constrains ph:chilledTemperature ;
     ph:maximum 8 .
 
 # An informal requirement, verified by a test.
-hub:SR-10 a ph:SystemRequirement ;
-    dcterms:identifier "SR-10" ;
-    rdfs:label "Unsafe parcel blocked"@en ;
-    ph:statement "The system shall refuse the pickup code of a chilled parcel that has been outside 2 °C to 8 °C for more than 15 minutes."@en ;
-    ph:appliesTo hub:parcelHub ;
-    ph:derivedFrom hub:SN-05 .
-
 hub:SR-11 a ph:SystemRequirement ;
     dcterms:identifier "SR-11" ;
-    rdfs:label "Unsafe parcel alert"@en ;
-    ph:statement "The system shall alert the grocery chain within 5 minutes after a chilled parcel becomes unsafe."@en ;
+    rdfs:label "Unsafe parcel blocked"@en ;
+    ph:statement "The system shall refuse the pickup code of a chilled parcel that has been outside 2 °C to 8 °C for 15 minutes."@en ;
     ph:appliesTo hub:parcelHub ;
-    ph:derivedFrom hub:SN-05 ;
+    ph:derivedFrom hub:SN-06 .
+
+hub:SR-12 a ph:SystemRequirement ;
+    dcterms:identifier "SR-12" ;
+    rdfs:label "Unsafe parcel alert"@en ;
+    ph:statement "The system shall alert the grocery chain within 5 minutes after a chilled parcel becomes unsafe, if the locker is online, and otherwise within 5 minutes after it is online again."@en ;
+    ph:appliesTo hub:parcelHub ;
+    ph:derivedFrom hub:SN-06 ;
     ph:constrains ph:unsafeAlertDelay ;
     ph:maximum 300 .

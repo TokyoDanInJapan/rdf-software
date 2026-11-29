@@ -2,6 +2,6 @@
   "@context": "../api/recipient-v1.context.jsonld",
   "type": "ParcelInfo",
   "bookingId": "B-48213",
-  "pickupCode": "48291",
+  "parcelState": "waiting",
   "recipientName": "Hanako Yamada"
 }
